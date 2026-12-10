@@ -1,0 +1,1078 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Smash it Class Checklist</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#1f7a4d">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Smash it">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<style>
+  :root, body[data-theme="grass"] { --bg:#f6f7f5; --card:rgba(255,255,255,.94); --field:#fff; --ink:#1d2320; --mut:#6b736e; --line:#dfe3df;
+          --acc:#1f7a4d; --acc2:#e8f4ec; --tab:#d7ecdf; --ov1:rgba(10,58,36,.55); --ov2:rgba(10,58,36,.88);
+          --warn:#b3261e; --warnbg:#fdecea; --amber:#8a5a00; --amberbg:#fff4dc; }
+  body[data-theme="hard"] { --acc:#1d5fa8; --acc2:#e6effa; --tab:#d3e3f6; --ov1:rgba(10,38,80,.5); --ov2:rgba(10,38,80,.88); }
+  body[data-theme="clay"] { --acc:#b5532a; --acc2:#fbece4; --tab:#f6d9cb; --ov1:rgba(96,38,14,.5); --ov2:rgba(96,38,14,.88); }
+  body[data-theme="night"] { --bg:#111418; --card:rgba(30,34,40,.94); --field:#262b33; --ink:#e8eaed; --mut:#9aa3ad; --line:#3a414b;
+          --acc:#2f8f62; --acc2:#1f3a2d; --tab:#a9b4bf; --ov1:rgba(5,7,10,.7); --ov2:rgba(5,7,10,.93);
+          --warn:#ff8a80; --warnbg:#3d1f1f; --amber:#ffcc66; --amberbg:#3a2f14; }
+  body[data-theme="night"] header { background:rgba(20,24,30,.85); }
+  * { box-sizing:border-box; }
+  body { margin:0; min-height:100vh; font-family:-apple-system,"Segoe UI",Roboto,"Noto Sans Thai",sans-serif; color:var(--ink); font-size:16px;
+         background-color:var(--bg); background-image:linear-gradient(180deg,var(--ov1),var(--ov2)),var(--bgimg,none);
+         background-size:cover; background-position:center; background-attachment:fixed; }
+  header { position:sticky; top:0; z-index:5; background:var(--acc); color:#fff; padding:12px 16px 0; box-shadow:0 2px 10px rgba(0,0,0,.25); }
+  header h1 { margin:0 0 10px; font-size:18px; display:flex; align-items:center; gap:8px; }
+  header h1 .sp { flex:1; }
+  header h1 .logo { height:28px; width:auto; flex:none; }
+  #themeBtn { background:rgba(255,255,255,.18); border:0; border-radius:99px; color:#fff; font-size:16px; padding:4px 10px; cursor:pointer; }
+  #themeBar { display:flex; gap:8px; padding:0 0 10px; }
+  #themeBar.hidden { display:none; }
+  #themeBar button { flex:1; border:2px solid transparent; border-radius:10px; padding:8px 4px; color:#fff; font-size:13px; font-weight:600; cursor:pointer; }
+  #themeBar button.on { border-color:#fff; }
+  .badge { display:inline-block; min-width:20px; padding:0 6px; margin-left:4px; border-radius:99px; background:#fff; color:var(--acc); font-size:12px; font-weight:700; line-height:18px; }
+  .pageTitle { color:#fff; font-size:18px; font-weight:700; margin:2px 0 12px; text-shadow:0 1px 3px rgba(0,0,0,.4); }
+  .tabs { display:flex; gap:4px; }
+  .tabs button { flex:1; background:transparent; color:var(--tab); border:0; padding:10px 2px; font-size:14px; white-space:nowrap; border-bottom:3px solid transparent; }
+  .tabs button.on { color:#fff; border-bottom-color:#fff; font-weight:600; }
+  main { padding:16px; max-width:640px; margin:0 auto; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:14px; margin-bottom:12px; box-shadow:0 4px 16px rgba(0,0,0,.18); }
+  label { display:block; font-size:13px; color:var(--mut); margin:10px 0 4px; }
+  input, select, textarea { width:100%; padding:10px; border:1px solid var(--line); border-radius:8px; font-size:16px; background:var(--field); color:var(--ink); }
+  textarea { min-height:70px; }
+  .row2 { display:flex; gap:8px; } .row2 > div { flex:1; }
+  .list { max-height:340px; overflow:auto; border:1px solid var(--line); border-radius:8px; margin-top:8px; }
+  .item { display:flex; align-items:center; gap:10px; padding:10px; border-bottom:1px solid var(--line); }
+  .item:last-child { border-bottom:0; }
+  .item input { width:22px; height:22px; flex:none; }
+  .item .t { flex:1; } .item .s { font-size:12px; color:var(--mut); }
+  .pill { font-size:12px; padding:2px 8px; border-radius:99px; white-space:nowrap; }
+  .Valid { background:var(--acc2); color:var(--acc); }
+  .Expired, .Used { background:var(--warnbg); color:var(--warn); }
+  .No { background:var(--amberbg); color:var(--amber); }
+  .chips { display:flex; flex-wrap:wrap; gap:6px; margin-top:8px; }
+  .chip { background:var(--acc2); color:var(--acc); border-radius:99px; padding:4px 10px; font-size:13px; }
+  .btn { width:100%; padding:14px; border:0; border-radius:10px; background:var(--acc); color:#fff; font-size:17px; font-weight:600; margin-top:6px; }
+  .btn.sec { background:var(--field); color:var(--acc); border:1px solid var(--acc); }
+  .btn:disabled { opacity:.5; }
+  .msg { padding:12px; border-radius:8px; margin-bottom:12px; }
+  .msg.ok { background:var(--acc2); } .msg.err { background:var(--warnbg); color:var(--warn); }
+  table { width:100%; border-collapse:collapse; font-size:14px; }
+  td, th { text-align:left; padding:6px 4px; border-bottom:1px solid var(--line); }
+  .sep { border-top:1px solid var(--line); margin:14px 0 4px; }
+  .btns { display:flex; gap:8px; margin-top:10px; } .btns .btn { margin-top:0; font-size:15px; padding:12px 8px; }
+  .hidden { display:none; }
+  .who { font-size:13px; font-weight:400; opacity:.9; white-space:nowrap; }
+  #outBtn { background:rgba(255,255,255,.18); border:0; border-radius:99px; color:#fff; font-size:13px; padding:4px 10px; cursor:pointer; }
+  #outBtn.hidden, .tabs.hidden { display:none; }
+  textarea.lineTxt { min-height:150px; font-size:14px; line-height:1.5; font-family:inherit; }
+  @media (max-width:440px) {
+    header h1 { font-size:15px; gap:6px; }
+    .who { max-width:80px; overflow:hidden; text-overflow:ellipsis; font-size:12px; }
+    #outBtn, #themeBtn { padding:4px 8px; font-size:12px; }
+  }
+  input.ck { width:20px; height:20px; padding:0; margin:0 8px 0 0; vertical-align:middle; flex:none; }
+  .gHead { display:flex; align-items:center; }
+  .selRow td { background:var(--acc2); }
+  #bulkBar { position:sticky; bottom:8px; z-index:4; background:var(--card); border:2px solid var(--acc); border-radius:12px; padding:12px; margin-top:8px; box-shadow:0 -4px 16px rgba(0,0,0,.25); max-height:70vh; overflow:auto; }
+  #bulkBar.hidden { display:none; }
+  .btn.danger { background:var(--warn); color:#fff; }
+  .muted { color:var(--mut); font-size:13px; }
+  .step { display:inline-flex; align-items:center; gap:4px; flex:none; }
+  .step span { display:inline-block; min-width:30px; text-align:center; padding:4px 0; border:1px solid var(--line); border-radius:6px; background:var(--field); font-weight:600; }
+  .step b { min-width:18px; text-align:center; }
+  #alerts details { border-top:1px solid var(--line); padding:6px 0; }
+  #alerts details:first-of-type { border-top:0; }
+  #alerts summary { cursor:pointer; font-weight:600; padding:4px 0; }
+  #alerts .al { display:flex; justify-content:space-between; gap:8px; font-size:14px; padding:4px 0 4px 22px; }
+  #alerts .al .s { color:var(--mut); font-size:12px; text-align:right; }
+</style>
+<style>header { padding-top:calc(12px + env(safe-area-inset-top)); } body { padding-bottom:env(safe-area-inset-bottom); }</style>
+</head>
+<body>
+<header>
+  <h1><img class="logo hidden" id="appLogo" alt="Smash it"><span>Smash it Class Checklist</span><span class="sp"></span><span class="who" id="who"></span><button id="outBtn" class="hidden" onclick="doLogout()">ออก</button><button id="themeBtn" onclick="toggleThemeBar()" title="เปลี่ยนธีม">🎨</button></h1>
+  <div id="themeBar" class="hidden">
+    <button data-t="grass" style="background:#1f7a4d" onclick="setTheme('grass')">Grass</button>
+    <button data-t="hard" style="background:#1d5fa8" onclick="setTheme('hard')">Hard Court</button>
+    <button data-t="clay" style="background:#b5532a" onclick="setTheme('clay')">Clay</button>
+    <button data-t="night" style="background:#2b2f36" onclick="setTheme('night')">Night</button>
+  </div>
+  <div class="tabs hidden" id="tabsBar">
+    <button id="tabC" class="on" onclick="showTab('C')">เช็คชื่อ</button>
+    <button id="tabA" onclick="showTab('A')">แจ้งเตือน<span class="badge hidden" id="aBadge"></span></button>
+    <button id="tabB" onclick="showTab('B')">ยอดคงเหลือ</button>
+    <button id="tabH" onclick="showTab('H')">ประวัติ</button>
+    <button id="tabU" class="hidden" onclick="showTab('U')">ผู้ใช้</button>
+  </div>
+</header>
+
+<main>
+  <div id="loading" class="muted">กำลังโหลดข้อมูล…</div>
+
+  <!-- LOGIN (PIN) -->
+  <section id="secL" class="hidden">
+    <div class="card" style="max-width:380px;margin:30px auto">
+      <h3 id="lTitle" style="margin-top:0">เข้าสู่ระบบ</h3>
+      <div id="lSetup" class="hidden">
+        <div class="muted">ตั้ง Admin คนแรก (ทำครั้งเดียว)</div>
+        <label>ชื่อของคุณ</label><input id="lName" autocomplete="off">
+      </div>
+      <label>PIN</label>
+      <input id="lPin" type="password" inputmode="numeric" autocomplete="off" maxlength="8">
+      <div id="lPin2Box" class="hidden"><label>ยืนยัน PIN</label><input id="lPin2" type="password" inputmode="numeric" autocomplete="off" maxlength="8"></div>
+      <div id="lMsg" style="margin-top:10px"></div>
+      <button class="btn" id="lBtn" onclick="doLogin()">เข้าสู่ระบบ</button>
+    </div>
+  </section>
+
+  <!-- CHECK-IN -->
+  <section id="secC" class="hidden">
+    <div id="cMsg"></div>
+    <div class="card hidden" id="queueBox"></div>
+    <div class="card">
+      <label>วันที่</label>
+      <input type="date" id="date">
+      <label>คลาส</label>
+      <select id="cls"></select>
+      <label>เวลา</label>
+      <select id="time"></select>
+
+      <div class="sep"></div>
+      <label>นักเรียนแพ็กเกจ (ติ๊กได้หลายคน · กด + ถ้าใช้แพ็กเดียวกันหลายคน)</label>
+      <input id="q" placeholder="ค้นชื่อหรือ ID เช่น Ray, K-12">
+      <div class="chips" id="chips"></div>
+      <div class="list" id="pkgList"></div>
+      <label><input type="checkbox" id="showAll" style="width:auto"> แสดงแพ็กเกจที่หมดอายุ/ใช้ครบด้วย</label>
+      <label>Drop-in (1 บรรทัด = 1 คน)</label>
+      <textarea id="dropins" placeholder="ชื่อผู้เรียน Drop-in"></textarea>
+
+      <div class="sep"></div>
+      <label>Note</label>
+      <input id="note">
+    </div>
+
+    <button class="btn sec" id="addBtn" onclick="addToQueue()">+ เพิ่มคลาสนี้ แล้วลงคลาสต่อไป</button>
+    <button class="btn" id="saveBtn" onclick="save(false)">บันทึกเช็คชื่อ</button>
+    <div id="dupBox" class="hidden">
+      <div class="msg err" id="dupText"></div>
+      <button class="btn sec" onclick="save(true)">ใช่ บันทึกเลย</button>
+    </div>
+  </section>
+
+  <!-- PACKAGE ALERTS -->
+  <section id="secA" class="hidden">
+    <div class="pageTitle">แจ้งเตือนแพ็กเกจ</div>
+    <div class="card" id="alerts"></div>
+  </section>
+
+  <!-- BALANCE -->
+  <section id="secB" class="hidden">
+    <div id="apMsg"></div>
+    <button class="btn sec hidden" id="apOpen" onclick="openAddPkg()">+ เพิ่มแพ็กเกจใหม่</button>
+    <div class="card hidden" id="apCard">
+      <div style="font-weight:600">เพิ่มแพ็กเกจใหม่</div>
+      <label>แพ็กเกจ</label><select id="apPkg" onchange="apFill()"></select>
+      <div class="muted" id="apId"></div>
+      <label>ชื่อลูกค้า (ใช้ร่วมกันหลายคน คั่นด้วย ,)</label><input id="apClient" placeholder="เช่น Sirin หรือ Malin , Makin">
+      <label>วันที่จ่าย (เว้นว่างถ้ายังไม่จ่าย)</label><input type="date" id="apPay">
+      <div class="row2">
+        <div><label>ราคา</label><input id="apPrice" inputmode="numeric"></div>
+        <div><label>จำนวนครั้ง</label><input id="apSessions" inputmode="numeric"></div>
+      </div>
+      <label>อายุแพ็กเกจ (เดือน)</label><input id="apValid" inputmode="numeric">
+      <label>หมายเหตุ</label><input id="apNote" placeholder="ไม่ใส่ก็ได้">
+      <div id="apDup"></div>
+      <div class="btns"><button class="btn" id="apSave" onclick="addPkg(false)">บันทึกแพ็กเกจ</button><button class="btn sec" onclick="closeAddPkg()">ยกเลิก</button></div>
+    </div>
+    <div class="card">
+      <input id="bq" placeholder="ค้นชื่อหรือ ID">
+      <div class="list" id="balList"></div>
+    </div>
+    <div class="card hidden" id="detail"></div>
+  </section>
+
+  <!-- HISTORY -->
+  <section id="secH" class="hidden">
+    <div class="card">
+      <div class="row2">
+        <div><label>ตั้งแต่</label><input type="date" id="hFrom"></div>
+        <div><label>ถึง</label><input type="date" id="hTo"></div>
+      </div>
+      <button class="btn" onclick="loadHist()">ดูประวัติ</button>
+    </div>
+    <div id="hMsg"></div>
+    <div id="hOut"></div>
+    <div id="bulkBar" class="hidden"></div>
+  </section>
+
+  <!-- USERS (Admin only) -->
+  <section id="secU" class="hidden">
+    <div class="pageTitle">ผู้ใช้และ PIN</div>
+    <div id="uMsg"></div>
+    <div class="card"><div class="list" id="uList" style="margin-top:0"></div></div>
+    <div class="card">
+      <h3 id="uTitle" style="margin-top:0">เพิ่มผู้ใช้</h3>
+      <input type="hidden" id="uId">
+      <label>ชื่อ</label><input id="uName" autocomplete="off">
+      <label>สิทธิ์</label>
+      <select id="uRole"><option value="coach">Coach</option><option value="admin">Admin</option></select>
+      <label>PIN (ตัวเลข 6–8 หลัก)</label>
+      <input id="uPin" type="password" inputmode="numeric" autocomplete="off" maxlength="8">
+      <div class="muted" id="uPinHint"></div>
+      <div class="btns"><button class="btn" id="uSave" onclick="saveUserForm()">บันทึก</button><button class="btn sec" onclick="resetUserForm()">ล้างฟอร์ม</button></div>
+    </div>
+    <div class="card muted">Admin: ทำได้ทุกอย่าง และตั้ง PIN ให้คนอื่น<br>Coach: เช็คชื่อ ดูยอด คัดลอกข้อความ LINE · แก้ประวัติได้เฉพาะของวันนี้ · ลบไม่ได้ · ไม่เห็นราคาและวันชำระ</div>
+  </section>
+</main>
+
+<datalist id="coachList"></datalist>
+<datalist id="timeList"></datalist>
+
+<script>
+  // google.script.run replacement: calls the Apps Script API (doPost) with fetch.
+  var API_URL = "https://script.google.com/macros/s/AKfycbzN0HWK3B6Jm9CTUlD59S7Dv5VxfXntXytIhQpEw1EfU54zxkv4QPh7lKmwSfgYumg/exec";
+  var google = { script: { get run() {
+    var ok = null, fail = null;
+    var r = new Proxy({}, { get: function (t, k) {
+      if (k === 'withSuccessHandler') return function (h) { ok = h; return r; };
+      if (k === 'withFailureHandler') return function (h) { fail = h; return r; };
+      if (k === 'withUserObject') return function () { return r; };
+      return function () {
+        var args = [].slice.call(arguments);
+        fetch(API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ fn: k, args: args }) })
+          .then(function (x) { return x.json(); })
+          .then(function (j) { if (j.ok) { if (ok) ok(j.result); } else if (fail) fail(new Error(j.error)); })
+          .catch(function (e) { if (fail) fail(new Error('เชื่อมต่อไม่ได้ กรุณาเช็คอินเทอร์เน็ตแล้วลองใหม่')); });
+      };
+    } });
+    return r;
+  } } };
+</script>
+<script>
+  var DATA = null, picked = {};
+
+  function el(id) { return document.getElementById(id); }
+
+  // Theme: remembered per device (falls back to Grass if storage is blocked)
+  function setTheme(t) {
+    document.body.setAttribute('data-theme', t);
+    [].forEach.call(document.querySelectorAll('#themeBar button'), function (b) { b.className = b.getAttribute('data-t') === t ? 'on' : ''; });
+    try { localStorage.setItem('smashitTheme', t); } catch (e) {}
+  }
+  function toggleThemeBar() { var b = el('themeBar'); b.className = b.className ? '' : 'hidden'; }
+  (function () { var t = 'grass'; try { t = localStorage.getItem('smashitTheme') || 'grass'; } catch (e) {} setTheme(t); })();
+  function mk(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+  function pillClass(s) { return String(s || '').split(' ')[0]; }
+  function active(k) { return k.status === 'Valid' || k.status === 'No pay date'; }
+
+  function showTab(t) {
+    ['C', 'A', 'B', 'H', 'U'].forEach(function (x) {
+      el('tab' + x).className = (t === x ? 'on' : '') + (x === 'U' && !isAdmin() ? ' hidden' : '');
+      el('sec' + x).className = t === x ? '' : 'hidden';
+    });
+    el('secL').className = 'hidden';
+    if (t === 'U') loadUsers();
+    if (t === 'A' && DATA) refresh();
+    if (t === 'H' && DATA) { editing = false; loadHist(); }
+    if (t === 'B' && DATA) refresh();
+    if (el('apCard').className.indexOf('hidden') >= 0) el('apOpen').className = isAdmin() ? 'btn sec' : 'btn sec hidden';
+  }
+
+  function num(s) { var n = Number(String(s || '').replace(/[^\d.]/g, '')); return isNaN(n) ? 0 : n; }
+
+  function loadHist() {
+    var f = el('hFrom').value, t = el('hTo').value;
+    el('hMsg').innerHTML = ''; el('hOut').innerHTML = '';
+    el('hOut').appendChild(mk('div', 'muted', 'กำลังโหลด…'));
+    try {
+      google.script.run.withSuccessHandler(renderHist).withFailureHandler(function (e) {
+      if (authErr(e)) return;
+        el('hOut').innerHTML = ''; el('hMsg').appendChild(mk('div', 'msg err', e.message));
+      }).getLogByRange(TOKEN, f, t);
+    } catch (e) {
+      el('hOut').innerHTML = '';
+      el('hMsg').appendChild(mk('div', 'msg err', 'โหลดไม่ได้ กรุณาปิดแล้วเปิดหน้าเว็บใหม่ (' + e.message + ')'));
+    }
+  }
+
+  function renderHist(items) {
+    var out = el('hOut'); out.innerHTML = '';
+    sel = {}; bulkMode = ''; renderBulk();
+    if (!items.length) { out.appendChild(mk('div', 'card muted', 'ไม่มีการเช็คชื่อในช่วงนี้')); return; }
+    var nPkg = 0, nDrop = 0, sumDrop = 0;
+    items.forEach(function (x) { if (x.dropin) { nDrop++; sumDrop += num(x.price); } else nPkg++; });
+    var sum = mk('div', 'card');
+    sum.appendChild(mk('div', '', 'รวม ' + items.length + ' คน · แพ็กเกจ ' + nPkg + ' · Drop-in ' + nDrop +
+      ' (รวม ' + sumDrop.toLocaleString() + ' บาท)'));
+    out.appendChild(sum);
+
+    items.sort(function (a, b) { return a.iso < b.iso ? -1 : a.iso > b.iso ? 1 : a.row - b.row; });
+    var groups = {}, order = [];
+    items.forEach(function (x) {
+      var g = x.iso + '|' + x.cls + '|' + x.time;
+      if (!groups[g]) { groups[g] = []; order.push(g); }
+      groups[g].push(x);
+    });
+    order.forEach(function (g) {
+      var list = groups[g], f = list[0];
+      var card = mk('div', 'card');
+      var hd = mk('div', 'gHead'), ga = mk('input', 'ck'), boxes = [];
+      ga.type = 'checkbox'; ga.title = 'เลือกทั้งคลาส';
+      ga.onchange = function () { var v = ga.checked; boxes.forEach(function (b) { b.checked = v; b.onchange(); }); };
+      hd.appendChild(ga);
+      hd.appendChild(mk('span', '', f.date + ' · ' + f.cls + (f.time ? ' · ' + f.time : '') + ' (' + list.length + ' คน)'));
+      card.appendChild(hd);
+      var coaches = [f.coach1, f.coach2].filter(String).join(', ');
+      if (coaches) card.appendChild(mk('div', 'muted', 'Coach: ' + coaches));
+      var tb = mk('table');
+      list.forEach(function (x) {
+        var tr = mk('tr');
+        var c0 = mk('td'), ck = mk('input', 'ck'); ck.type = 'checkbox';
+        ck.onchange = function () {
+          if (ck.checked) sel[x.row] = x; else delete sel[x.row];
+          tr.className = ck.checked ? 'selRow' : '';
+          ga.checked = boxes.every(function (b) { return b.checked; });
+          renderBulk();
+        };
+        var ok = canEdit(x);
+        if (ok) { boxes.push(ck); c0.appendChild(ck); }
+        c0.appendChild(document.createTextNode(x.name || x.pkg || x.dropin));
+        tr.appendChild(c0);
+        tr.appendChild(mk('td', '', x.dropin ? 'Drop-in ' + x.price : x.count));
+        var td = mk('td'); td.style.textAlign = 'right'; td.style.whiteSpace = 'nowrap';
+        var e = mk('button', 'pill Valid', 'แก้'); e.style.border = '0'; e.style.marginRight = '6px';
+        e.onclick = function () { openEdit(tr, x); };
+        var b = mk('button', 'pill Expired', 'ลบ'); b.style.border = '0';
+        b.onclick = function () { askDelete(b, x); };
+        if (ok) td.appendChild(e);
+        if (isAdmin()) td.appendChild(b);
+        tr.appendChild(td);
+        if (x.note) { var n = mk('div', 'muted', x.note); tr.children[0].appendChild(n); }
+        if (x.by) tr.children[0].appendChild(mk('div', 'muted', 'ลงโดย ' + x.by));
+        tb.appendChild(tr);
+      });
+      if (!boxes.length) ga.style.visibility = 'hidden';
+      card.appendChild(tb);
+      out.appendChild(card);
+    });
+  }
+
+  var editing = false;
+  function openEdit(tr, x) {
+    if (tr.nextSibling && tr.nextSibling.className === 'editRow') { tr.parentNode.removeChild(tr.nextSibling); editing = false; return; }
+    editing = true;
+    var er = mk('tr', 'editRow'), td = mk('td'); td.colSpan = 3;
+    function field(lbl, inp) { td.appendChild(mk('label', '', lbl)); td.appendChild(inp); return inp; }
+    var d = mk('input'); d.type = 'date'; d.value = x.iso; field('วันที่', d);
+    var c = mk('select'); DATA.classes.forEach(function (k) { var o = mk('option', '', k); o.value = k; c.appendChild(o); });
+    if (DATA.classes.indexOf(x.cls) < 0) { var o = mk('option', '', x.cls); o.value = x.cls; c.appendChild(o); }
+    c.value = x.cls; field('คลาส', c);
+    var t = mk('select'); timeOpts(t, x.time); field('เวลา', t);
+    var n = mk('input'); n.value = x.note; field('Note', n);
+    td.appendChild(mk('div', 'muted', 'ถ้าจะเปลี่ยนตัวนักเรียน ให้ลบแถวนี้แล้วเช็คชื่อใหม่'));
+    var s = mk('button', 'btn', 'บันทึกการแก้ไข');
+    s.onclick = function () {
+      s.disabled = true; s.textContent = 'กำลังบันทึก…';
+      google.script.run.withSuccessHandler(function () {
+        editing = false;
+        el('hMsg').innerHTML = '';
+        el('hMsg').appendChild(mk('div', 'msg ok', '✓ แก้ ' + (x.name || x.dropin) + ' แล้ว (อัปเดตใน Sheet แล้ว)'));
+        loadHist(); refresh();
+      }).withFailureHandler(function (err) {
+        if (authErr(err)) return;
+        s.disabled = false; s.textContent = 'บันทึกการแก้ไข';
+        el('hMsg').innerHTML = ''; el('hMsg').appendChild(mk('div', 'msg err', err.message));
+      }).updateLogRow(TOKEN, x.row, { iso: x.iso, cls: x.cls, pkg: x.pkg, dropin: x.dropin },
+        { date: d.value, cls: c.value, time: t.value.trim(), coach1: x.coach1, coach2: x.coach2, note: n.value.trim() });
+    };
+    td.appendChild(s);
+    er.appendChild(td);
+    tr.parentNode.insertBefore(er, tr.nextSibling);
+  }
+
+  // Auto refresh every 60 s so changes made directly in the Sheet show up here too
+  setInterval(function () {
+    if (document.hidden || !DATA) return;
+    refresh();
+    if (el('secH').className !== 'hidden' && !editing && !selList().length) loadHist();
+  }, 60000);
+
+  // ---- Select many rows, then edit or delete them in one go ----
+  var sel = {}, bulkMode = '', bf = { date: '', cls: '', time: '', note: '' };
+  function selList() { return Object.keys(sel).map(function (k) { return sel[k]; }); }
+  function keyOf(x) { return { row: x.row, key: { iso: x.iso, cls: x.cls, pkg: x.pkg, dropin: x.dropin } }; }
+  function fmtD(iso) { var p = iso.split('-'); return p[2] + '/' + p[1] + '/' + p[0]; }
+  function bulkErr(m) { var e = el('bulkErr'); if (e) { e.innerHTML = ''; e.appendChild(mk('div', 'msg err', m)); } }
+  function clearSel() {
+    sel = {}; bulkMode = ''; bf = { date: '', cls: '', time: '', note: '' };
+    [].forEach.call(document.querySelectorAll('#hOut input.ck'), function (b) { b.checked = false; });
+    [].forEach.call(document.querySelectorAll('#hOut tr.selRow'), function (r) { r.className = ''; });
+    renderBulk();
+  }
+  function bulkDone(text) {
+    clearSel();
+    loadHist(); refresh();
+    el('hMsg').appendChild(mk('div', 'msg ok', text));
+    el('hMsg').scrollIntoView();
+  }
+  function renderBulk() {
+    var bar = el('bulkBar'), list = selList();
+    bar.innerHTML = '';
+    if (!list.length) { bar.className = 'hidden'; bulkMode = ''; return; }
+    bar.className = '';
+    bar.appendChild(mk('div', '', 'เลือกแล้ว ' + list.length + ' แถว'));
+    var b = mk('div', 'btns');
+    var be = mk('button', 'btn' + (bulkMode === 'edit' ? '' : ' sec'), 'แก้ที่เลือก');
+    be.onclick = function () { bulkMode = bulkMode === 'edit' ? '' : 'edit'; renderBulk(); };
+    var bd = mk('button', 'btn' + (bulkMode === 'del' ? ' danger' : ' sec'), 'ลบที่เลือก');
+    bd.onclick = function () { bulkMode = bulkMode === 'del' ? '' : 'del'; renderBulk(); };
+    var bc = mk('button', 'btn sec', 'ยกเลิกเลือก'); bc.onclick = clearSel;
+    b.appendChild(be); if (isAdmin()) b.appendChild(bd); b.appendChild(bc); bar.appendChild(b);
+    var er = mk('div'); er.id = 'bulkErr'; bar.appendChild(er);
+    if (bulkMode === 'edit') bulkEditForm(bar, list);
+    if (bulkMode === 'del') bulkDelForm(bar, list);
+  }
+  function bulkEditForm(bar, list) {
+    var box = mk('div');
+    function field(lbl, inp) { box.appendChild(mk('label', '', lbl)); box.appendChild(inp); return inp; }
+    var d = mk('input'); d.type = 'date'; d.value = bf.date; d.oninput = function () { bf.date = d.value; }; field('วันที่ใหม่', d);
+    var c = mk('select'); c.appendChild(mk('option', '', '— คงเดิม —')).value = '';
+    DATA.classes.forEach(function (k) { var o = mk('option', '', k); o.value = k; c.appendChild(o); });
+    c.value = bf.cls; c.onchange = function () { bf.cls = c.value; }; field('คลาสใหม่', c);
+    var t = mk('select'); timeOpts(t, ''); t.options[0].textContent = '— คงเดิม —';
+    t.value = bf.time; t.onchange = function () { bf.time = t.value; }; field('เวลาใหม่', t);
+    var n = mk('input'); n.value = bf.note; n.placeholder = 'เว้นว่าง = คงเดิม'; n.oninput = function () { bf.note = n.value; }; field('Note ใหม่', n);
+    box.appendChild(mk('div', 'muted', 'ช่องที่เว้นว่างจะคงค่าเดิมของแต่ละแถว · Note ใหม่จะทับ Note เดิม'));
+    var conf = mk('div');
+    var s = mk('button', 'btn', 'บันทึก ' + list.length + ' แถว');
+    s.onclick = function () {
+      var f = { date: bf.date, cls: bf.cls, time: bf.time, note: bf.note.trim() }, parts = [];
+      if (f.date) parts.push('วันที่ ' + fmtD(f.date));
+      if (f.cls) parts.push('คลาส ' + f.cls);
+      if (f.time) parts.push('เวลา ' + f.time);
+      if (f.note) parts.push('Note "' + f.note + '"');
+      if (!parts.length) { bulkErr('ยังไม่ได้ใส่ค่าที่จะแก้'); return; }
+      el('bulkErr').innerHTML = '';
+      conf.innerHTML = ''; conf.className = 'msg';
+      conf.style.background = 'var(--amberbg)'; conf.style.marginTop = '10px';
+      conf.appendChild(mk('div', '', 'แก้ ' + list.length + ' แถว → ' + parts.join(' · ') + ' ใช่มั้ย?'));
+      var yes = mk('button', 'btn', 'ใช่ บันทึกเลย');
+      yes.onclick = function () {
+        yes.disabled = true; yes.textContent = 'กำลังบันทึก…';
+        google.script.run.withSuccessHandler(function (r) {
+          bulkDone('✓ แก้ ' + r.n + ' แถวแล้ว (อัปเดตใน Sheet แล้ว)');
+        }).withFailureHandler(function (e) {
+      if (authErr(e)) return;
+          yes.disabled = false; yes.textContent = 'ใช่ บันทึกเลย'; bulkErr(e.message);
+        }).updateLogRows(TOKEN, list.map(keyOf), f);
+      };
+      conf.appendChild(yes);
+      conf.scrollIntoView({ block: 'nearest' });
+    };
+    box.appendChild(s); box.appendChild(conf); bar.appendChild(box);
+  }
+  function bulkDelForm(bar, list) {
+    var box = mk('div', 'msg err'); box.style.marginTop = '10px';
+    box.appendChild(mk('div', '', 'ลบ ' + list.length + ' แถวนี้ใช่มั้ย?'));
+    list.slice().sort(function (a, b) { return a.iso < b.iso ? -1 : a.iso > b.iso ? 1 : a.row - b.row; })
+      .forEach(function (x) { box.appendChild(mk('div', 'muted', x.date + ' · ' + x.cls + ' · ' + (x.name || x.pkg || x.dropin))); });
+    var y = mk('button', 'btn danger', 'ยืนยันลบ ' + list.length + ' แถว');
+    y.onclick = function () {
+      y.disabled = true; y.textContent = 'กำลังลบ…';
+      google.script.run.withSuccessHandler(function (r) {
+        bulkDone('✓ ลบ ' + r.n + ' แถวแล้ว (อัปเดตใน Sheet แล้ว)');
+      }).withFailureHandler(function (e) {
+      if (authErr(e)) return;
+        y.disabled = false; y.textContent = 'ยืนยันลบ ' + list.length + ' แถว'; bulkErr(e.message);
+      }).deleteLogRows(TOKEN, list.map(keyOf));
+    };
+    box.appendChild(y); bar.appendChild(box);
+  }
+
+  function askDelete(b, x) {
+    if (b.dataset.armed !== '1') {
+      b.dataset.armed = '1'; b.textContent = 'แตะอีกครั้งเพื่อยืนยัน';
+      setTimeout(function () { if (b.dataset.armed === '1') { b.dataset.armed = ''; b.textContent = 'ลบ'; } }, 4000);
+      return;
+    }
+    b.dataset.armed = ''; b.disabled = true; b.textContent = 'กำลังลบ…';
+    google.script.run.withSuccessHandler(function () {
+      el('hMsg').innerHTML = '';
+      el('hMsg').appendChild(mk('div', 'msg ok', '✓ ลบ ' + (x.name || x.dropin) + ' วันที่ ' + x.date + ' แล้ว'));
+      loadHist(); refresh();
+    }).withFailureHandler(function (e) {
+      if (authErr(e)) return;
+      b.disabled = false; b.textContent = 'ลบ';
+      el('hMsg').innerHTML = ''; el('hMsg').appendChild(mk('div', 'msg err', e.message));
+    }).deleteLogRow(TOKEN, x.row, { iso: x.iso, cls: x.cls, pkg: x.pkg, dropin: x.dropin });
+  }
+
+  function timeOpts(sel, cur) {
+    var list = (DATA.timeOptions && DATA.timeOptions.length) ? DATA.timeOptions.slice() : DATA.times.slice();
+    if (cur && list.indexOf(cur) < 0) list.push(cur);
+    sel.innerHTML = '';
+    sel.appendChild(mk('option', '', '— เลือกเวลา —')).value = '';
+    list.forEach(function (c) { var o = mk('option', '', c); o.value = c; sel.appendChild(o); });
+    sel.value = cur || '';
+  }
+
+  function loadData() {
+    el('loading').className = 'muted';
+    google.script.run.withSuccessHandler(function (d) {
+      DATA = d; ME = d.me;
+      el('loading').className = 'hidden';
+      if (!el('date').value) el('date').value = d.today;
+      if (!el('hFrom').value) { el('hFrom').value = d.today; el('hTo').value = d.today; }
+      var sel = el('cls'); sel.innerHTML = '';
+      sel.appendChild(mk('option', '', '— เลือกคลาส —')).value = '';
+      d.classes.forEach(function (c) { var o = mk('option', '', c); o.value = c; sel.appendChild(o); });
+      el('coachList').innerHTML = ''; d.coaches.forEach(function (c) { var o = mk('option'); o.value = c; el('coachList').appendChild(o); });
+      el('timeList').innerHTML = ''; d.times.forEach(function (c) { var o = mk('option'); o.value = c; el('timeList').appendChild(o); });
+      timeOpts(el('time'), '');
+      renderPkg(); renderBal(); renderAlerts(); showTab('C');
+    }).withFailureHandler(function (e) {
+      if (authErr(e)) return;
+      el('loading').textContent = 'โหลดไม่สำเร็จ: ' + e.message;
+    }).getInitData(TOKEN);
+  }
+
+  function match(k, q) {
+    q = q.trim().toLowerCase();
+    return !q || (k.label + ' ' + k.client).toLowerCase().indexOf(q) >= 0;
+  }
+
+  function renderPkg() {
+    var q = el('q').value, all = el('showAll').checked, box = el('pkgList'), top = box.scrollTop;
+    box.innerHTML = '';
+    DATA.packages.filter(function (k) { return (all || active(k) || picked[k.label]) && match(k, q); })
+      .forEach(function (k) {
+        var row = mk('label', 'item');
+        var cb = mk('input'); cb.type = 'checkbox'; cb.checked = !!picked[k.label];
+        cb.onchange = function () { if (cb.checked) picked[k.label] = 1; else delete picked[k.label]; renderChips(); renderPkg(); };
+        var t = mk('div', 't'); t.appendChild(mk('div', '', k.label));
+        t.appendChild(mk('div', 's', k.pkg + ' · เหลือ ' + k.remaining + '/' + k.sessions));
+        row.appendChild(cb); row.appendChild(t);
+        if (picked[k.label]) {
+          var st = mk('div', 'step');
+          var minus = mk('span', '', '−'), n = mk('b', '', String(picked[k.label])), plus = mk('span', '', '+');
+          minus.onclick = function (e) { e.preventDefault(); e.stopPropagation(); if (picked[k.label] > 1) { picked[k.label]--; renderChips(); renderPkg(); } };
+          plus.onclick = function (e) { e.preventDefault(); e.stopPropagation(); if (picked[k.label] < 10) { picked[k.label]++; renderChips(); renderPkg(); } };
+          st.appendChild(minus); st.appendChild(n); st.appendChild(plus); row.appendChild(st);
+        } else {
+          row.appendChild(mk('span', 'pill ' + pillClass(k.status), k.status));
+        }
+        box.appendChild(row);
+      });
+    if (!box.children.length) box.appendChild(mk('div', 'item muted', 'ไม่พบ'));
+    box.scrollTop = top;
+  }
+
+  ['cls', 'dropins'].forEach(function (id) { el(id).addEventListener('input', updateSaveLabel); el(id).addEventListener('change', updateSaveLabel); });
+  function renderChips() {
+    var c = el('chips'); c.innerHTML = '';
+    Object.keys(picked).forEach(function (l) { c.appendChild(mk('span', 'chip', l + (picked[l] > 1 ? ' ×' + picked[l] : ''))); });
+    updateSaveLabel();
+  }
+
+  function formItem() {
+    return {
+      date: el('date').value, cls: el('cls').value, time: el('time').value.trim(),
+      students: studentList(),
+      dropins: el('dropins').value.split('\n').map(function (x) { return x.trim(); }).filter(String),
+      note: el('note').value.trim()
+    };
+  }
+  function hasForm() { var f = formItem(); return !!(f.cls || f.students.length || f.dropins.length); }
+  function clearForm(keepDate) {
+    picked = {}; el('dropins').value = ''; el('note').value = ''; el('q').value = '';
+    el('cls').value = ''; el('time').value = '';
+    renderChips(); renderPkg();
+  }
+  function save(force) {
+    var list = QUEUE.slice();
+    if (hasForm() || !list.length) list.push(formItem());
+    el('saveBtn').disabled = true; el('saveBtn').textContent = 'กำลังบันทึก…';
+    el('dupBox').className = 'hidden';
+    google.script.run.withSuccessHandler(function (r) {
+      el('saveBtn').disabled = false; updateSaveLabel();
+      if (!r.ok && (r.dup || r.multi || r.over || r.twice)) {
+        var dt = el('dupText'); dt.innerHTML = '';
+        dt.appendChild(mk('div', '', 'ลงบันทึกซ้ำใช่มั้ย?')).style.fontWeight = '600';
+        if (r.multi && r.multi.length) dt.appendChild(mk('div', '', 'ลงแพ็กเดียวกันหลายครั้ง: ' + r.multi.join(', ')));
+        if (r.dup && r.dup.length) dt.appendChild(mk('div', '', 'มีในวันที่และคลาสนี้แล้ว: ' + r.dup.join(', ')));
+        if (r.over && r.over.length) dt.appendChild(mk('div', '', 'เกินจำนวนที่เหลือ: ' + r.over.join(', ')));
+        if (r.twice && r.twice.length) dt.appendChild(mk('div', '', 'มีคลาสเดียวกันซ้ำในรายการ: ' + r.twice.join(', ')));
+        el('dupBox').className = '';
+        el('dupBox').scrollIntoView({ behavior: 'smooth', block: 'center' });
+        return;
+      }
+      var d0 = list[0].date;
+      QUEUE = []; renderQueue();
+      showResult(r, d0); clearForm(); refresh();
+    }).withFailureHandler(function (e) {
+      if (authErr(e)) return;
+      el('saveBtn').disabled = false; updateSaveLabel();
+      var m = el('cMsg'); m.innerHTML = ''; m.appendChild(mk('div', 'msg err', 'บันทึกไม่สำเร็จ: ' + e.message));
+      window.scrollTo(0, 0);
+    }).saveCheckins(TOKEN, list, force);
+  }
+
+  // ---- Several classes in one save: queue ----
+  var QUEUE = [];
+  function setCMsg(cls, text) { var m = el('cMsg'); m.innerHTML = ''; if (text) m.appendChild(mk('div', 'msg ' + cls, text)); }
+  function nPeople(it) { return it.students.length + it.dropins.length; }
+  function addToQueue() {
+    var f = formItem();
+    if (!f.date) { setCMsg('err', 'กรุณาใส่วันที่'); window.scrollTo(0, 0); return; }
+    if (!f.cls) { setCMsg('err', 'กรุณาเลือกคลาสก่อนเพิ่ม'); window.scrollTo(0, 0); return; }
+    if (!nPeople(f)) { setCMsg('err', 'ยังไม่ได้เลือกนักเรียนในคลาสนี้'); window.scrollTo(0, 0); return; }
+    QUEUE.push(f); setCMsg('', '');
+    clearForm(); renderQueue(); window.scrollTo(0, 0);
+  }
+  function editQueued(i) {
+    var it = QUEUE.splice(i, 1)[0];
+    if (hasForm()) QUEUE.push(formItem());
+    el('date').value = it.date; el('cls').value = it.cls; timeOpts(el('time'), it.time);
+    picked = {}; it.students.forEach(function (l) { picked[l] = (picked[l] || 0) + 1; });
+    el('dropins').value = it.dropins.join('\n'); el('note').value = it.note;
+    renderChips(); renderPkg(); renderQueue();
+  }
+  function renderQueue() {
+    var b = el('queueBox'); b.innerHTML = '';
+    if (!QUEUE.length) { b.className = 'card hidden'; updateSaveLabel(); return; }
+    b.className = 'card';
+    b.appendChild(mk('div', '', 'รอบันทึก ' + QUEUE.length + ' คลาส')).style.fontWeight = '600';
+    QUEUE.forEach(function (it, i) {
+      var row = mk('div', 'item');
+      var t = mk('div', 't');
+      t.appendChild(mk('div', '', it.cls + (it.time ? ' · ' + it.time : '')));
+      var names = it.students.map(function (l) { return l.split(' · ').slice(1).join(' · ') || l; }).concat(it.dropins);
+      t.appendChild(mk('div', 's', fmtD(it.date) + ' · ' + nPeople(it) + ' คน: ' + names.join(', ')));
+      row.appendChild(t);
+      var e = mk('button', 'pill Valid', 'แก้'); e.style.border = '0'; e.onclick = function () { editQueued(i); };
+      var d = mk('button', 'pill Expired', 'ลบ'); d.style.border = '0'; d.onclick = function () { QUEUE.splice(i, 1); renderQueue(); };
+      row.appendChild(e); row.appendChild(d); b.appendChild(row);
+    });
+    b.appendChild(mk('div', 'muted', 'ฟอร์มด้านล่างที่กรอกอยู่ จะถูกบันทึกรวมไปด้วยตอนกดบันทึกทั้งหมด'));
+    updateSaveLabel();
+  }
+  function updateSaveLabel() {
+    var b = el('saveBtn'); if (b.disabled) return;
+    if (!QUEUE.length) { b.textContent = 'บันทึกเช็คชื่อ'; return; }
+    var n = QUEUE.length, ppl = 0;
+    QUEUE.forEach(function (it) { ppl += nPeople(it); });
+    var f = formItem();
+    if (f.cls && nPeople(f)) { n++; ppl += nPeople(f); }
+    b.textContent = 'บันทึกทั้งหมด (' + n + ' คลาส · ' + ppl + ' คน)';
+  }
+
+  function studentList() {
+    var out = [];
+    Object.keys(picked).forEach(function (l) { for (var i = 0; i < picked[l]; i++) out.push(l); });
+    return out;
+  }
+
+  // Alert box on the check-in page: packages to tell customers about (from Packages, refreshed with the data)
+  var alertOpen = { red: true, orange: true, yellow: true, grey: false };
+  function renderAlerts() {
+    var g = { red: [], orange: [], yellow: [], grey: [] };
+    DATA.packages.forEach(function (k) {
+      var rs = String(k.remaining).replace(/,/g, '').trim(), r = Number(rs);
+      if (rs === '' || isNaN(r)) return;
+      var d = Number(String(k.daysLeft).trim()), hasD = String(k.daysLeft).trim() !== '' && !isNaN(d);
+      var act = k.status === 'Valid' || k.status === 'No pay date';
+      if (r <= 0) g.red.push(k);
+      else if (act && r === 1) g.orange.push(k);
+      else if (k.status === 'Valid' && hasD && d >= 0 && d <= 14) g.yellow.push(k);
+      else if (k.status === 'Expired') g.grey.push(k);
+    });
+    g.yellow.sort(function (a, b) { return Number(a.daysLeft) - Number(b.daysLeft); });
+    var nUrgent = g.red.length + g.orange.length + g.yellow.length, bd = el('aBadge');
+    bd.textContent = nUrgent; bd.className = nUrgent ? 'badge' : 'badge hidden';
+    var box = el('alerts'); box.innerHTML = '';
+    box.appendChild(mk('div', '', 'แพ็กเกจที่ต้องแจ้งลูกค้า')).style.fontWeight = '700';
+    [['red', '🔴 ใช้ครบแล้ว'], ['orange', '🟠 เหลือ 1 ครั้ง'], ['yellow', '🟡 หมดอายุภายใน 14 วัน'], ['grey', '⚪ หมดอายุแล้ว แต่ยังเหลือครั้ง']]
+      .forEach(function (x) {
+        var key = x[0], list = g[key];
+        var det = mk('details'); det.open = alertOpen[key] && list.length > 0;
+        det.addEventListener('toggle', function () { alertOpen[key] = det.open; });
+        det.appendChild(mk('summary', '', x[1] + ' (' + list.length + ')'));
+        list.forEach(function (k) {
+          var row = mk('div', 'al');
+          row.appendChild(mk('span', '', k.label));
+          var info = 'เหลือ ' + k.remaining + '/' + k.sessions;
+          if (key === 'yellow') info += ' · อีก ' + k.daysLeft + ' วัน';
+          else if (k.expiry) info += ' · หมดอายุ ' + k.expiry;
+          else if (k.status === 'No pay date') info += ' · ยังไม่ได้ใส่วันจ่าย';
+          row.appendChild(mk('span', 's', info));
+          det.appendChild(row);
+        });
+        box.appendChild(det);
+      });
+  }
+
+  function nextClass() {
+    el('cMsg').innerHTML = ''; el('cls').value = ''; el('time').value = '';
+    renderPkg(); window.scrollTo(0, 0);
+  }
+
+  function goHistory(d) {
+    el('hFrom').value = d; el('hTo').value = d; el('cMsg').innerHTML = '';
+    showTab('H'); window.scrollTo(0, 0);
+  }
+
+  function showResult(r, d) {
+    var m = el('cMsg'); m.innerHTML = '';
+    var box = mk('div', 'msg ok');
+    box.appendChild(mk('div', '', '✓ บันทึกแล้ว ' + r.rows.length + ' คน' + (r.classes > 1 ? ' · ' + r.classes + ' คลาส' : '') + ' (Log แถว ' + r.firstRow + ')'));
+    var tb = mk('table'), h = mk('tr'), lastG = null;
+    ['ชื่อ', 'ครั้งที่', 'เหลือ'].forEach(function (x) { h.appendChild(mk('th', '', x)); }); tb.appendChild(h);
+    r.rows.forEach(function (x) {
+      var g = (x.cls || '') + '|' + (x.time || '');
+      if (r.classes > 1 && g !== lastG) {
+        var gr = mk('tr'), gc = mk('td', '', x.cls + (x.time ? ' · ' + x.time : '')); gc.colSpan = 3; gc.style.fontWeight = '600';
+        gr.appendChild(gc); tb.appendChild(gr); lastG = g;
+      }
+      var tr = mk('tr');
+      tr.appendChild(mk('td', '', x.name));
+      tr.appendChild(mk('td', '', x.type === 'Drop-in' ? 'Drop-in ' + x.price : x.count));
+      tr.appendChild(mk('td', '', x.remaining));
+      tb.appendChild(tr);
+    });
+    box.appendChild(tb);
+    var bs = mk('div', 'btns');
+    var b1 = mk('button', 'btn', 'เช็คชื่อคลาสถัดไป'); b1.onclick = nextClass;
+    var b2 = mk('button', 'btn sec', 'ดูประวัติวันนี้'); b2.onclick = function () { goHistory(d); };
+    bs.appendChild(b1); bs.appendChild(b2); box.appendChild(bs);
+    m.appendChild(box); window.scrollTo(0, 0);
+  }
+
+  // ---- Add package (Admin) ----
+  var PTYPES = [];
+  function openAddPkg() {
+    el('apMsg').innerHTML = ''; el('apDup').innerHTML = '';
+    el('apCard').className = 'card'; el('apOpen').className = 'btn sec hidden';
+    el('apId').textContent = 'กำลังโหลด…';
+    google.script.run.withSuccessHandler(function (t) {
+      PTYPES = t; var sel = el('apPkg'); sel.innerHTML = '';
+      t.forEach(function (x, i) { var o = mk('option', '', x.pkg); o.value = i; sel.appendChild(o); });
+      ['apClient', 'apPay', 'apNote'].forEach(function (id) { el(id).value = ''; });
+      apFill();
+    }).withFailureHandler(function (e) { if (authErr(e)) return; el('apId').textContent = 'โหลดไม่สำเร็จ: ' + e.message; }).getPkgTypes(TOKEN);
+  }
+  function apFill() {
+    var t = PTYPES[el('apPkg').value]; if (!t) return;
+    el('apId').textContent = 'ID ใหม่: ' + t.nextId + ' (แทรกต่อท้ายกลุ่ม ' + t.pkg + ')';
+    var pr = Number(String(t.price).replace(/,/g, '')); el('apPrice').value = (t.price === '' || isNaN(pr)) ? '' : pr.toLocaleString('en-US');
+    el('apSessions').value = t.sessions; el('apValid').value = t.valid;
+    el('apDup').innerHTML = '';
+  }
+  function closeAddPkg() { el('apCard').className = 'card hidden'; el('apOpen').className = isAdmin() ? 'btn sec' : 'btn sec hidden'; }
+  function addPkg(force) {
+    var t = PTYPES[el('apPkg').value];
+    var p = { pkg: t && t.pkg, client: el('apClient').value, pay: el('apPay').value, price: el('apPrice').value,
+      sessions: el('apSessions').value, valid: el('apValid').value, note: el('apNote').value };
+    el('apSave').disabled = true; el('apDup').innerHTML = '';
+    google.script.run.withSuccessHandler(function (r) {
+      el('apSave').disabled = false;
+      if (!r.ok) {
+        var b = mk('div', 'msg err');
+        b.appendChild(mk('div', '', 'ลูกค้าคนนี้ยังมีแพ็กเกจ ' + p.pkg + ' ที่เหลือครั้งอยู่: ' + r.dup.join(', ')));
+        b.appendChild(mk('div', '', 'ยังจะเพิ่ม ' + r.nextId + ' ใหม่อีกอันใช่ไหม'));
+        var y = mk('button', 'btn sec', 'ใช่ เพิ่มเลย'); y.onclick = function () { addPkg(true); }; b.appendChild(y);
+        el('apDup').appendChild(b); return;
+      }
+      closeAddPkg();
+      el('apMsg').innerHTML = ''; el('apMsg').appendChild(mk('div', 'msg ok', '✓ เพิ่ม ' + r.label + ' แล้ว (Packages แถว ' + r.row + ')'));
+      el('bq').value = r.id; refresh(); window.scrollTo(0, 0);
+    }).withFailureHandler(function (e) {
+      el('apSave').disabled = false; if (authErr(e)) return;
+      el('apDup').innerHTML = ''; el('apDup').appendChild(mk('div', 'msg err', e.message));
+    }).addPackage(TOKEN, p, !!force);
+  }
+
+  function refresh() {
+    google.script.run.withSuccessHandler(function (d) { DATA = d; renderPkg(); renderBal(); renderAlerts(); }).withFailureHandler(authErr).getInitData(TOKEN);
+  }
+
+  function renderBal() {
+    var q = el('bq').value, box = el('balList'); box.innerHTML = '';
+    DATA.packages.filter(function (k) { return match(k, q); }).forEach(function (k) {
+      var row = mk('div', 'item'); row.style.cursor = 'pointer';
+      var t = mk('div', 't'); t.appendChild(mk('div', '', k.label));
+      t.appendChild(mk('div', 's', 'เหลือ ' + k.remaining + '/' + k.sessions + (k.expiry ? ' · หมดอายุ ' + k.expiry : '')));
+      row.appendChild(t); row.appendChild(mk('span', 'pill ' + pillClass(k.status), k.status));
+      row.onclick = function () { openDetail(k.label); };
+      box.appendChild(row);
+    });
+  }
+
+  function openDetail(label) {
+    var d = el('detail'); d.className = 'card'; d.innerHTML = ''; d.appendChild(mk('div', 'muted', 'กำลังโหลด…'));
+    google.script.run.withSuccessHandler(function (k) {
+      d.innerHTML = '';
+      d.appendChild(mk('h3', '', k.label));
+      lineBlock(d, k);
+      var tb = mk('table');
+      [['Package', k.pkg], ['Payment date', k.pay || '-'], ['Expiry', k.expiry || '-'], ['Price', k.price || '-'],
+       ['Sessions', k.sessions], ['ใช้ก่อน 1 ธ.ค.', k.usedBefore], ['ใช้ใน Log', k.usedLog],
+       ['Remaining', k.remaining], ['Status', k.status]].filter(function (x) {
+        return isAdmin() || (x[0] !== 'Payment date' && x[0] !== 'Price');
+      }).forEach(function (x) {
+        var tr = mk('tr'); tr.appendChild(mk('th', '', x[0])); tr.appendChild(mk('td', '', x[1])); tb.appendChild(tr);
+      });
+      d.appendChild(tb);
+      d.appendChild(mk('label', '', 'วันที่ใช้ก่อน 1 ธ.ค.'));
+      d.appendChild(mk('div', '', k.datesBefore || '-'));
+      d.appendChild(mk('label', '', 'จาก Log'));
+      if (!k.logItems.length) d.appendChild(mk('div', 'muted', 'ยังไม่มี'));
+      else {
+        var t2 = mk('table');
+        k.logItems.forEach(function (x) {
+          var tr = mk('tr');
+          [x.date, x.cls, x.time, x.count].forEach(function (v) { tr.appendChild(mk('td', '', v)); });
+          t2.appendChild(tr);
+        });
+        d.appendChild(t2);
+      }
+      if (isAdmin()) pkgAdminBox(d, k);
+      d.scrollIntoView({ behavior: 'smooth' });
+    }).withFailureHandler(function (e) {
+      if (authErr(e)) return;
+      d.innerHTML = ''; d.appendChild(mk('div', 'msg err', e.message));
+    }).getHistory(TOKEN, label);
+  }
+
+  // ---- Delete / close package (Admin) ----
+  function pkgAdminBox(d, k) {
+    var box = mk('div'); box.style.marginTop = '14px'; d.appendChild(box);
+    var canDel = Number(k.usedLog || 0) === 0;
+    var canClose = Number(k.remaining) > 0;
+    var info = mk('div', 'muted', canDel ? 'แพ็กเกจนี้ยังไม่เคยเช็คชื่อใน Log ลบได้'
+      : 'แพ็กเกจนี้มีการเช็คชื่อใน Log แล้ว ลบไม่ได้ ถ้าลูกค้าไม่ต่อให้กด "ปิดแพ็กเกจ" (เหลือ 0 แต่ประวัติอยู่ครบ)');
+    box.appendChild(info);
+    var bs = mk('div', 'btns');
+    function arm(btn, text, run) {
+      btn.onclick = function () {
+        if (btn.dataset.armed) { run(); return; }
+        btn.dataset.armed = '1'; btn.textContent = text;
+        setTimeout(function () { if (btn.isConnected && btn.dataset.armed && !btn.disabled) { delete btn.dataset.armed; btn.textContent = btn.dataset.label; } }, 6000);
+      };
+    }
+    function go(mode, btn) {
+      btn.disabled = true; btn.textContent = 'กำลังทำ…';
+      google.script.run.withSuccessHandler(function (r) {
+        el('apMsg').innerHTML = '';
+        el('apMsg').appendChild(mk('div', 'msg ok', r.mode === 'delete' ? '✓ ลบ ' + r.label + ' แล้ว' : '✓ ปิด ' + r.label + ' แล้ว (Sessions = ' + r.sessions + ', เหลือ 0)'));
+        el('detail').className = 'card hidden'; el('bq').value = ''; refresh(); window.scrollTo(0, 0);
+      }).withFailureHandler(function (e) {
+        if (authErr(e)) return; btn.disabled = false; delete btn.dataset.armed; btn.textContent = btn.dataset.label;
+        info.className = 'msg err'; info.textContent = e.message;
+      }).removePackage(TOKEN, k.label, k.id, mode);
+    }
+    if (canDel) {
+      var bd = mk('button', 'btn sec', 'ลบแพ็กเกจ'); bd.dataset.label = bd.textContent; bd.style.color = 'var(--warn)'; bd.style.borderColor = 'var(--warn)';
+      arm(bd, 'กดอีกครั้งเพื่อยืนยันลบ', function () { go('delete', bd); }); bs.appendChild(bd);
+    }
+    if (canClose) {
+      var bc = mk('button', 'btn sec', 'ปิดแพ็กเกจ (ให้เหลือ 0)'); bc.dataset.label = bc.textContent;
+      arm(bc, 'กดอีกครั้งเพื่อยืนยันปิด', function () { go('close', bc); }); bs.appendChild(bc);
+    }
+    if (bs.children.length) box.appendChild(bs);
+  }
+
+  el('q').addEventListener('input', renderPkg);
+  el('showAll').addEventListener('change', renderPkg);
+  el('bq').addEventListener('input', renderBal);
+
+  // ================= Login with PIN =================
+  var TOKEN = '', ME = null, LMODE = 'login';
+  try { TOKEN = localStorage.getItem('smashitToken') || ''; } catch (e) {}
+  function isAdmin() { return !!(ME && ME.role === 'admin'); }
+  function canEdit(x) { return isAdmin() || (DATA && x.iso === DATA.today); }
+  function devId() {
+    var d = '';
+    try { d = localStorage.getItem('smashitDev') || ''; if (!d) { d = 'd' + Math.random().toString(36).slice(2) + Date.now().toString(36); localStorage.setItem('smashitDev', d); } } catch (e) { d = 'web'; }
+    return d;
+  }
+  function setToken(t) { TOKEN = t || ''; try { if (t) localStorage.setItem('smashitToken', t); else localStorage.removeItem('smashitToken'); } catch (e) {} }
+  function authErr(e) {
+    if (String(e && e.message || e).indexOf('LOGIN:') < 0) return false;
+    setToken(''); ME = null; showLogin('login', 'กรุณาใส่ PIN อีกครั้ง');
+    return true;
+  }
+  function showLogin(mode, msg) {
+    LMODE = mode; DATA = null;
+    el('loading').className = 'hidden';
+    el('tabsBar').className = 'tabs hidden';
+    ['C', 'A', 'B', 'H', 'U'].forEach(function (x) { el('sec' + x).className = 'hidden'; });
+    el('bulkBar').className = 'hidden';
+    el('who').textContent = ''; el('outBtn').className = 'hidden';
+    el('secL').className = '';
+    el('lTitle').textContent = mode === 'setup' ? 'ตั้งค่าครั้งแรก' : 'เข้าสู่ระบบ';
+    el('lSetup').className = mode === 'setup' ? '' : 'hidden';
+    el('lPin2Box').className = mode === 'setup' ? '' : 'hidden';
+    el('lBtn').textContent = mode === 'setup' ? 'ตั้ง Admin และเข้าใช้' : 'เข้าสู่ระบบ';
+    el('lBtn').className = mode === 'closed' ? 'btn hidden' : 'btn';
+    el('lPin').value = ''; el('lPin2').value = '';
+    el('lMsg').innerHTML = '';
+    if (msg) el('lMsg').appendChild(mk('div', 'msg ' + (mode === 'closed' ? 'err' : 'ok'), msg));
+    if (mode !== 'closed') setTimeout(function () { el(mode === 'setup' ? 'lName' : 'lPin').focus(); }, 50);
+  }
+  function startApp() {
+    el('secL').className = 'hidden';
+    el('tabsBar').className = 'tabs';
+    el('who').textContent = '👤 ' + ME.name;
+    el('outBtn').className = '';
+    el('tabU').className = isAdmin() ? '' : 'hidden';
+    loadData();
+  }
+  function doLogin() {
+    var pin = el('lPin').value.trim(), b = el('lBtn');
+    function fail(e) { b.disabled = false; el('lMsg').innerHTML = ''; el('lMsg').appendChild(mk('div', 'msg err', e.message || e)); }
+    function ok(r) { b.disabled = false; setToken(r.token); ME = r.user; startApp(); }
+    if (LMODE === 'setup') {
+      if (pin !== el('lPin2').value.trim()) { fail('PIN 2 ช่องไม่ตรงกัน'); return; }
+      b.disabled = true;
+      google.script.run.withSuccessHandler(ok).withFailureHandler(fail).setupAdmin(el('lName').value, pin);
+    } else {
+      if (!pin) { fail('กรุณาใส่ PIN'); return; }
+      b.disabled = true;
+      google.script.run.withSuccessHandler(ok).withFailureHandler(fail).login(pin, devId());
+    }
+  }
+  function doLogout() {
+    var t = TOKEN; setToken(''); ME = null;
+    google.script.run.logout(t);
+    showLogin('login', 'ออกจากระบบแล้ว');
+  }
+  ['lPin', 'lPin2'].forEach(function (id) { el(id).addEventListener('keydown', function (e) { if (e.key === 'Enter') doLogin(); }); });
+  function load() {
+    google.script.run.withSuccessHandler(function (s) {
+      if (s.user) { ME = s.user; startApp(); }
+      else if (s.login) showLogin('login');
+      else if (s.setup) showLogin('setup');
+      else showLogin('closed', 'แอปยังไม่เปิดใช้งาน กรุณาติดต่อ Admin');
+    }).withFailureHandler(function (e) {
+      el('loading').textContent = 'โหลดไม่สำเร็จ: ' + e.message;
+    }).getAuthState(TOKEN);
+  }
+
+  // ================= Users (Admin) =================
+  function uMsg(cls, text) { el('uMsg').innerHTML = ''; if (text) el('uMsg').appendChild(mk('div', 'msg ' + cls, text)); }
+  function loadUsers() {
+    google.script.run.withSuccessHandler(renderUsers).withFailureHandler(function (e) {
+      if (authErr(e)) return; uMsg('err', e.message);
+    }).listUsers(TOKEN);
+  }
+  function renderUsers(list) {
+    var box = el('uList'); box.innerHTML = '';
+    list.forEach(function (u) {
+      var row = mk('div', 'item');
+      var t = mk('div', 't'); t.appendChild(mk('div', '', u.name + (ME && u.id === ME.id ? ' (คุณ)' : '')));
+      row.appendChild(t);
+      row.appendChild(mk('span', 'pill ' + (u.role === 'admin' ? 'Valid' : 'No'), u.role === 'admin' ? 'Admin' : 'Coach'));
+      var e = mk('button', 'pill Valid', 'แก้'); e.style.border = '0';
+      e.onclick = function () { fillUserForm(u); };
+      row.appendChild(e);
+      if (!ME || u.id !== ME.id) {
+        var d = mk('button', 'pill Expired', 'ลบ'); d.style.border = '0';
+        d.onclick = function () {
+          if (d.dataset.armed !== '1') { d.dataset.armed = '1'; d.textContent = 'แตะอีกครั้ง'; setTimeout(function () { d.dataset.armed = ''; d.textContent = 'ลบ'; }, 4000); return; }
+          d.disabled = true;
+          google.script.run.withSuccessHandler(function (l) { uMsg('ok', '✓ ลบ ' + u.name + ' แล้ว'); renderUsers(l); resetUserForm(); })
+            .withFailureHandler(function (er) { if (authErr(er)) return; d.disabled = false; uMsg('err', er.message); }).deleteUser(TOKEN, u.id);
+        };
+        row.appendChild(d);
+      }
+      box.appendChild(row);
+    });
+  }
+  function fillUserForm(u) {
+    el('uId').value = u.id; el('uName').value = u.name; el('uRole').value = u.role; el('uPin').value = '';
+    el('uTitle').textContent = 'แก้ไข ' + u.name;
+    el('uPinHint').textContent = 'เว้นว่าง = ใช้ PIN เดิม · ใส่ใหม่ = รีเซ็ต PIN';
+    el('uName').scrollIntoView({ block: 'center' });
+  }
+  function resetUserForm() {
+    el('uId').value = ''; el('uName').value = ''; el('uRole').value = 'coach'; el('uPin').value = '';
+    el('uTitle').textContent = 'เพิ่มผู้ใช้'; el('uPinHint').textContent = '';
+  }
+  function saveUserForm() {
+    var b = el('uSave'), name = el('uName').value.trim(), isNew = !el('uId').value;
+    b.disabled = true;
+    google.script.run.withSuccessHandler(function (l) {
+      b.disabled = false;
+      uMsg('ok', '✓ บันทึก ' + name + ' แล้ว' + (el('uPin').value ? ' · แจ้ง PIN ให้เจ้าตัวทางแชทส่วนตัว อย่าส่งในกลุ่ม' : ''));
+      renderUsers(l); resetUserForm();
+    }).withFailureHandler(function (e) {
+      if (authErr(e)) return; b.disabled = false; uMsg('err', e.message);
+    }).saveUser(TOKEN, { id: el('uId').value, name: name, role: el('uRole').value, pin: el('uPin').value.trim() });
+  }
+
+  // ================= LINE message for parents =================
+  function shortD(s) {
+    var p = String(s).trim().split('/'); if (p.length !== 3) return String(s).trim();
+    return ('0' + p[0]).slice(-2) + '/' + ('0' + p[1]).slice(-2) + '/' + p[2].slice(-2);
+  }
+  function dKey(s) { var p = s.split('/'); return p[2] + p[1] + p[0]; }
+  function lineText(k) {
+    var who = (/^(K|J)-/.test(k.id) ? 'น้อง ' : 'คุณ ') + k.client;
+    var used = num(k.usedBefore) + num(k.usedLog), rem = num(k.remaining);
+    if (String(k.remaining).trim().charAt(0) === '-') rem = -rem;
+    var dates = [];
+    String(k.datesBefore || '').split(',').forEach(function (x) { if (x.trim()) dates.push(shortD(x)); });
+    (k.logItems || []).forEach(function (x) { if (x.date) dates.push(shortD(x.date)); });
+    dates.sort(function (a, b) { return dKey(a) < dKey(b) ? -1 : dKey(a) > dKey(b) ? 1 : 0; });
+    var L = ['สรุปแพ็กเกจ Smash it Tennis Academy 🎾', who + ' · ' + k.pkg,
+      'ใช้ไปแล้ว ' + used + '/' + k.sessions + ' ครั้ง · คงเหลือ ' + rem + ' ครั้ง'];
+    if (dates.length) L.push('วันที่เรียน: ' + dates.join(', '));
+    if (k.expiry) L.push('หมดอายุ: ' + k.expiry);
+    L.push('');
+    if (rem <= 0) L.push('แพ็กเกจครบ ' + k.sessions + ' ครั้งแล้ว หากต้องการเรียนต่อ รบกวนต่อแพ็กเกจได้เลยครับ 🙏');
+    else if (k.status === 'Expired') L.push('แพ็กเกจหมดอายุแล้ว (เหลือ ' + rem + ' ครั้ง) รบกวนติดต่อแอดมินเรื่องการต่ออายุครับ 🙏');
+    else if (rem === 1) L.push('เหลืออีก 1 ครั้ง เตรียมต่อแพ็กเกจได้เลยครับ 🙏');
+    else L.push('ขอบคุณที่เรียนกับ Smash it ครับ 🙏');
+    return L.join('\n');
+  }
+  function lineBlock(d, k) {
+    d.appendChild(mk('label', '', 'ข้อความส่งผู้ปกครองทาง LINE (แก้ได้ก่อนคัดลอก)'));
+    var ta = mk('textarea', 'lineTxt'); ta.value = lineText(k); d.appendChild(ta);
+    var b = mk('button', 'btn', 'คัดลอกข้อความส่ง LINE');
+    b.onclick = function () {
+      function done() { b.textContent = '✓ คัดลอกแล้ว ไปวางในแชท LINE ได้เลย'; setTimeout(function () { b.textContent = 'คัดลอกข้อความส่ง LINE'; }, 3000); }
+      function manual() { ta.focus(); ta.select(); b.textContent = 'คัดลอกอัตโนมัติไม่ได้ กด cmd+C (มือถือ: กดค้างแล้วเลือก Copy)'; }
+      ta.select(); try { ta.setSelectionRange(0, ta.value.length); } catch (e) {}
+      var ok = false; try { ok = document.execCommand('copy'); } catch (e) {}
+      if (ok) { done(); return; }
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(ta.value).then(done, manual);
+      else manual();
+    };
+    d.appendChild(b);
+    d.appendChild(mk('div', 'sep'));
+  }
+
+  load();
+</script>
+<script>
+  // Logo + court picture (kept in the sheet), cached on this phone.
+  (function () {
+    function apply(a) {
+      if (a.logo) { var i = document.getElementById('appLogo'); i.src = 'data:image/png;base64,' + a.logo; i.className = 'logo'; }
+      if (a.bg) document.documentElement.style.setProperty('--bgimg', 'url(data:image/jpeg;base64,' + a.bg + ')');
+    }
+    try { var c = JSON.parse(localStorage.getItem('smashitAssets') || 'null'); if (c) apply(c); } catch (e) {}
+    google.script.run.withSuccessHandler(function (a) {
+      apply(a); try { localStorage.setItem('smashitAssets', JSON.stringify(a)); } catch (e) {}
+    }).withFailureHandler(function () {}).getAssets();
+  })();
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(function () {});
+</script>
+</body>
+</html>
