@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Smash it Class Checklist</title>
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="theme-color" content="#1f7a4d">
+<meta name="theme-color" content="#14213d">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -13,73 +13,84 @@
 <meta name="apple-mobile-web-app-title" content="Smash it">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <style>
-  :root, body[data-theme="grass"] { --bg:#f6f7f5; --card:rgba(255,255,255,.94); --field:#fff; --ink:#1d2320; --mut:#6b736e; --line:#dfe3df;
-          --acc:#1f7a4d; --acc2:#e8f4ec; --tab:#d7ecdf; --ov1:rgba(10,58,36,.55); --ov2:rgba(10,58,36,.88);
+  :root, body[data-theme="grass"] { --bg:#f2f4f3; --card:rgba(255,255,255,.9); --field:#f6f8f7; --ink:#17201b; --mut:#6b746f; --line:#e3e8e5;
+          --acc:#1f7a4d; --acc2:#e6f3ec; --tab:#d7ecdf; --ov1:rgba(242,244,243,.55); --ov2:rgba(242,244,243,.8); --bgop:.55; --bar:rgba(255,255,255,.94); --sheet:#fff;
           --warn:#b3261e; --warnbg:#fdecea; --amber:#8a5a00; --amberbg:#fff4dc; }
-  body[data-theme="hard"] { --acc:#1d5fa8; --acc2:#e6effa; --tab:#d3e3f6; --ov1:rgba(10,38,80,.5); --ov2:rgba(10,38,80,.88); }
-  body[data-theme="clay"] { --acc:#b5532a; --acc2:#fbece4; --tab:#f6d9cb; --ov1:rgba(96,38,14,.5); --ov2:rgba(96,38,14,.88); }
-  body[data-theme="night"] { --bg:#111418; --card:rgba(30,34,40,.94); --field:#262b33; --ink:#e8eaed; --mut:#9aa3ad; --line:#3a414b;
-          --acc:#2f8f62; --acc2:#1f3a2d; --tab:#a9b4bf; --ov1:rgba(5,7,10,.7); --ov2:rgba(5,7,10,.93);
+  body[data-theme="hard"] { --acc:#1d5fa8; --acc2:#e4eefa; --tab:#d3e3f6; }
+  body[data-theme="clay"] { --acc:#b5532a; --acc2:#fbece4; --tab:#f6d9cb; }
+  body[data-theme="night"] { --bg:#0f1214; --card:rgba(26,31,35,.9); --field:#22282d; --ink:#eef1ef; --mut:#97a19b; --line:#2c3439;
+          --acc:#3fb37a; --acc2:#16342a; --tab:#a9b4bf; --ov1:rgba(15,18,20,.6); --ov2:rgba(15,18,20,.85); --bgop:.7; --bar:rgba(22,26,30,.94); --sheet:#1a1f23;
           --warn:#ff8a80; --warnbg:#3d1f1f; --amber:#ffcc66; --amberbg:#3a2f14; }
-  body[data-theme="night"] header { background:rgba(20,24,30,.85); }
   * { box-sizing:border-box; }
-  body { margin:0; min-height:100vh; font-family:-apple-system,"Segoe UI",Roboto,"Noto Sans Thai",sans-serif; color:var(--ink); font-size:16px;
-         background-color:var(--bg); background-image:linear-gradient(180deg,var(--ov1),var(--ov2)),var(--bgimg,none);
-         background-size:cover; background-position:center; background-attachment:fixed; }
-  header { position:sticky; top:0; z-index:5; background:var(--acc); color:#fff; padding:12px 16px 0; box-shadow:0 2px 10px rgba(0,0,0,.25); }
-  header h1 { margin:0 0 10px; font-size:18px; display:flex; align-items:center; gap:8px; }
+  html { -webkit-text-size-adjust:100%; }
+  body { margin:0; min-height:100vh; position:relative; z-index:0; font-family:-apple-system,"Segoe UI",Roboto,"Noto Sans Thai",sans-serif; color:var(--ink); font-size:16px;
+         background:var(--bg); -webkit-tap-highlight-color:transparent; }
+  /* Court picture: its own fixed layer (iPhone ignores background-attachment:fixed) */
+  body::before { content:''; position:fixed; inset:0; z-index:-1; opacity:var(--bgop);
+         background:linear-gradient(180deg,var(--ov1),var(--ov2)),var(--bgimg,none) center / cover no-repeat; }
+  header { position:sticky; top:0; z-index:5; color:#fff; padding:10px 16px 14px; border-radius:0 0 22px 22px;
+           background:linear-gradient(135deg,#0c1730,#14213d 60%,#1f3160); box-shadow:0 6px 18px rgba(0,0,0,.18); }
+  header h1 { margin:0; font-size:18px; display:flex; align-items:center; gap:10px; min-height:44px; }
   header h1 .sp { flex:1; }
-  header h1 .logo { height:28px; width:auto; flex:none; }
-  #themeBtn { background:rgba(255,255,255,.18); border:0; border-radius:99px; color:#fff; font-size:16px; padding:4px 10px; cursor:pointer; }
-  #themeBar { display:flex; gap:8px; padding:0 0 10px; }
-  #themeBar.hidden { display:none; }
-  #themeBar button { flex:1; border:2px solid transparent; border-radius:10px; padding:8px 4px; color:#fff; font-size:13px; font-weight:600; cursor:pointer; }
-  #themeBar button.on { border-color:#fff; }
-  .badge { display:inline-block; min-width:20px; padding:0 6px; margin-left:4px; border-radius:99px; background:#fff; color:var(--acc); font-size:12px; font-weight:700; line-height:18px; }
-  .pageTitle { color:#fff; font-size:18px; font-weight:700; margin:2px 0 12px; text-shadow:0 1px 3px rgba(0,0,0,.4); }
-  .tabs { display:flex; gap:4px; }
-  .tabs button { flex:1; background:transparent; color:var(--tab); border:0; padding:10px 2px; font-size:14px; white-space:nowrap; border-bottom:3px solid transparent; }
-  .tabs button.on { color:#fff; border-bottom-color:#fff; font-weight:600; }
-  main { padding:16px; max-width:640px; margin:0 auto; }
-  .card { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:14px; margin-bottom:12px; box-shadow:0 4px 16px rgba(0,0,0,.18); }
-  label { display:block; font-size:13px; color:var(--mut); margin:10px 0 4px; }
-  input, select, textarea { width:100%; padding:10px; border:1px solid var(--line); border-radius:8px; font-size:16px; background:var(--field); color:var(--ink); }
+  header h1 .logo { height:30px; width:auto; flex:none; border-radius:8px; box-shadow:0 0 0 1.5px rgba(255,255,255,.5); }
+  .hsub { font-size:13px; opacity:.85; margin-top:2px; }
+  #avBtn { width:38px; height:38px; flex:none; border-radius:50%; background:rgba(255,255,255,.16); border:1.5px solid rgba(255,255,255,.55);
+           color:#fff; font-size:16px; font-weight:700; cursor:pointer; padding:0; }
+  #menuDim { position:fixed; inset:0; background:rgba(0,0,0,.4); z-index:20; }
+  #menuSheet { position:fixed; left:0; right:0; bottom:0; z-index:21; background:var(--sheet); color:var(--ink); border-radius:22px 22px 0 0;
+               padding:10px 18px calc(24px + env(safe-area-inset-bottom)); max-width:640px; margin:0 auto; box-shadow:0 -6px 24px rgba(0,0,0,.2); }
+  #menuDim.hidden, #menuSheet.hidden { display:none; }
+  .grab { width:40px; height:5px; border-radius:9px; background:var(--line); margin:0 auto 14px; }
+  .prof { display:flex; align-items:center; gap:12px; margin-bottom:6px; }
+  .prof .avBig { width:52px; height:52px; border-radius:50%; background:var(--acc); color:#fff; font-size:22px; font-weight:700; display:flex; align-items:center; justify-content:center; flex:none; }
+  .pname { font-weight:700; font-size:18px; }
+  #themeBar { display:grid; grid-template-columns:repeat(4,1fr); gap:8px; }
+  #themeBar button { border:0; border-radius:12px; padding:12px 4px; color:#fff; font-size:13px; font-weight:600; cursor:pointer; }
+  #themeBar button.on { outline:3px solid var(--ink); outline-offset:2px; }
+  .btn.out { color:var(--warn); border-color:var(--warn); background:transparent; margin-top:16px; }
+  .badge { position:absolute; top:-2px; left:50%; margin-left:6px; min-width:18px; padding:0 6px; border-radius:99px; background:#e53935; color:#fff; font-size:11px; font-weight:700; line-height:17px; }
+  .pageTitle { display:none; }
+  .tabs { position:fixed; left:0; right:0; bottom:0; z-index:9; display:flex; background:var(--bar); backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px);
+          border-top:1px solid var(--line); padding:6px 4px calc(8px + env(safe-area-inset-bottom)); }
+  .tabs button { flex:1; position:relative; background:transparent; color:var(--mut); border:0; padding:4px 0; font-size:11px; white-space:nowrap;
+                 display:flex; flex-direction:column; align-items:center; gap:3px; cursor:pointer; font-family:inherit; }
+  .tabs button svg { width:25px; height:25px; }
+  .tabs button.on { color:var(--acc); font-weight:700; }
+  main { padding:14px 14px calc(96px + env(safe-area-inset-bottom)); max-width:640px; margin:0 auto; }
+  .card { background:var(--card); border:0; border-radius:16px; padding:14px; margin-bottom:12px; box-shadow:0 1px 3px rgba(0,0,0,.08); }
+  label { display:block; font-size:13px; color:var(--mut); margin:10px 0 5px; }
+  input, select, textarea { width:100%; min-width:0; padding:12px; border:1px solid var(--line); border-radius:12px; font-size:16px; background:var(--field); color:var(--ink); font-family:inherit; }
+  input[type="date"] { -webkit-appearance:none; appearance:none; display:block; min-height:46px; text-align:left; }
+  input[type="date"]::-webkit-date-and-time-value { text-align:left; }
   textarea { min-height:70px; }
-  .row2 { display:flex; gap:8px; } .row2 > div { flex:1; }
-  .list { max-height:340px; overflow:auto; border:1px solid var(--line); border-radius:8px; margin-top:8px; }
+  .row2 { display:grid; grid-template-columns:1fr 1fr; gap:10px; } .row2 > div { min-width:0; }
+  .list { max-height:340px; overflow:auto; border:1px solid var(--line); border-radius:12px; margin-top:8px; }
   .item { display:flex; align-items:center; gap:10px; padding:10px; border-bottom:1px solid var(--line); }
   .item:last-child { border-bottom:0; }
-  .item input { width:22px; height:22px; flex:none; }
+  .item input { width:22px; height:22px; flex:none; accent-color:var(--acc); }
   .item .t { flex:1; } .item .s { font-size:12px; color:var(--mut); }
-  .pill { font-size:12px; padding:2px 8px; border-radius:99px; white-space:nowrap; }
+  .pill { font-size:12px; padding:3px 10px; border-radius:99px; white-space:nowrap; font-weight:600; }
   .Valid { background:var(--acc2); color:var(--acc); }
   .Expired, .Used { background:var(--warnbg); color:var(--warn); }
   .No { background:var(--amberbg); color:var(--amber); }
   .chips { display:flex; flex-wrap:wrap; gap:6px; margin-top:8px; }
-  .chip { background:var(--acc2); color:var(--acc); border-radius:99px; padding:4px 10px; font-size:13px; }
-  .btn { width:100%; padding:14px; border:0; border-radius:10px; background:var(--acc); color:#fff; font-size:17px; font-weight:600; margin-top:6px; }
-  .btn.sec { background:var(--field); color:var(--acc); border:1px solid var(--acc); }
+  .chip { background:var(--acc2); color:var(--acc); border-radius:99px; padding:5px 11px; font-size:13px; font-weight:600; }
+  .btn { width:100%; padding:14px; border:0; border-radius:14px; background:var(--acc); color:#fff; font-size:17px; font-weight:700; margin-top:8px; font-family:inherit; cursor:pointer; }
+  .btn.sec { background:var(--field); color:var(--acc); border:1.5px solid var(--acc); }
   .btn:disabled { opacity:.5; }
-  .msg { padding:12px; border-radius:8px; margin-bottom:12px; }
+  .msg { padding:12px; border-radius:12px; margin-bottom:12px; }
   .msg.ok { background:var(--acc2); } .msg.err { background:var(--warnbg); color:var(--warn); }
   table { width:100%; border-collapse:collapse; font-size:14px; }
   td, th { text-align:left; padding:6px 4px; border-bottom:1px solid var(--line); }
   .sep { border-top:1px solid var(--line); margin:14px 0 4px; }
   .btns { display:flex; gap:8px; margin-top:10px; } .btns .btn { margin-top:0; font-size:15px; padding:12px 8px; }
   .hidden { display:none; }
-  .who { font-size:13px; font-weight:400; opacity:.9; white-space:nowrap; }
-  #outBtn { background:rgba(255,255,255,.18); border:0; border-radius:99px; color:#fff; font-size:13px; padding:4px 10px; cursor:pointer; }
-  #outBtn.hidden, .tabs.hidden { display:none; }
+  #outBtn.hidden, .tabs.hidden, .badge.hidden { display:none; }
   textarea.lineTxt { min-height:150px; font-size:14px; line-height:1.5; font-family:inherit; }
-  @media (max-width:440px) {
-    header h1 { font-size:15px; gap:6px; }
-    .who { max-width:80px; overflow:hidden; text-overflow:ellipsis; font-size:12px; }
-    #outBtn, #themeBtn { padding:4px 8px; font-size:12px; }
-  }
-  input.ck { width:20px; height:20px; padding:0; margin:0 8px 0 0; vertical-align:middle; flex:none; }
+  input.ck { width:20px; height:20px; padding:0; margin:0 8px 0 0; vertical-align:middle; flex:none; accent-color:var(--acc); }
   .gHead { display:flex; align-items:center; }
   .selRow td { background:var(--acc2); }
-  #bulkBar { position:sticky; bottom:8px; z-index:4; background:var(--card); border:2px solid var(--acc); border-radius:12px; padding:12px; margin-top:8px; box-shadow:0 -4px 16px rgba(0,0,0,.25); max-height:70vh; overflow:auto; }
+  #bulkBar { position:sticky; bottom:calc(80px + env(safe-area-inset-bottom)); z-index:4; background:var(--card); border:2px solid var(--acc); border-radius:12px; padding:12px; margin-top:8px; box-shadow:0 -4px 16px rgba(0,0,0,.25); max-height:70vh; overflow:auto; }
   #bulkBar.hidden { display:none; }
   .btn.danger { background:var(--warn); color:#fff; }
   .muted { color:var(--mut); font-size:13px; }
@@ -92,25 +103,26 @@
   #alerts .al { display:flex; justify-content:space-between; gap:8px; font-size:14px; padding:4px 0 4px 22px; }
   #alerts .al .s { color:var(--mut); font-size:12px; text-align:right; }
 </style>
-<style>header { padding-top:calc(12px + env(safe-area-inset-top)); } body { padding-bottom:env(safe-area-inset-bottom); }</style>
+<style>header { padding-top:calc(10px + env(safe-area-inset-top)); }</style>
 </head>
 <body>
 <header>
-  <h1><img class="logo hidden" id="appLogo" alt="Smash it"><span>Smash it Class Checklist</span><span class="sp"></span><span class="who" id="who"></span><button id="outBtn" class="hidden" onclick="doLogout()">ออก</button><button id="themeBtn" onclick="toggleThemeBar()" title="เปลี่ยนธีม">🎨</button></h1>
-  <div id="themeBar" class="hidden">
+  <h1><img class="logo hidden" id="appLogo" alt="Smash it"><span>Smash it</span><span class="sp"></span><button id="avBtn" onclick="openMenu()" title="เมนู">🎨</button></h1>
+  <div class="hsub" id="hSub">Class Checklist</div>
+</header>
+<div id="menuDim" class="hidden" onclick="closeMenu()"></div>
+<div id="menuSheet" class="hidden">
+  <div class="grab"></div>
+  <div class="prof hidden" id="profBox"><span class="avBig" id="avBig"></span><div><div class="pname" id="who"></div><div class="muted" id="whoRole"></div></div></div>
+  <label>ธีมสี</label>
+  <div id="themeBar">
     <button data-t="grass" style="background:#1f7a4d" onclick="setTheme('grass')">Grass</button>
-    <button data-t="hard" style="background:#1d5fa8" onclick="setTheme('hard')">Hard Court</button>
+    <button data-t="hard" style="background:#1d5fa8" onclick="setTheme('hard')">Hard</button>
     <button data-t="clay" style="background:#b5532a" onclick="setTheme('clay')">Clay</button>
     <button data-t="night" style="background:#2b2f36" onclick="setTheme('night')">Night</button>
   </div>
-  <div class="tabs hidden" id="tabsBar">
-    <button id="tabC" class="on" onclick="showTab('C')">เช็คชื่อ</button>
-    <button id="tabA" onclick="showTab('A')">แจ้งเตือน<span class="badge hidden" id="aBadge"></span></button>
-    <button id="tabB" onclick="showTab('B')">ยอดคงเหลือ</button>
-    <button id="tabH" onclick="showTab('H')">ประวัติ</button>
-    <button id="tabU" class="hidden" onclick="showTab('U')">ผู้ใช้</button>
-  </div>
-</header>
+  <button id="outBtn" class="hidden" onclick="closeMenu(); doLogout()">ออกจากระบบ</button>
+</div>
 
 <main>
   <div id="loading" class="muted">กำลังโหลดข้อมูล…</div>
@@ -230,6 +242,13 @@
     <div class="card muted">Admin: ทำได้ทุกอย่าง และตั้ง PIN ให้คนอื่น<br>Coach: เช็คชื่อ ดูยอด คัดลอกข้อความ LINE · แก้ประวัติได้เฉพาะของวันนี้ · ลบไม่ได้ · ไม่เห็นราคาและวันชำระ</div>
   </section>
 </main>
+<nav class="tabs hidden" id="tabsBar">
+  <button id="tabC" class="on" onclick="showTab('C')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg><span>เช็คชื่อ</span></button>
+  <button id="tabA" onclick="showTab('A')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg><span class="badge hidden" id="aBadge"></span><span>แจ้งเตือน</span></button>
+  <button id="tabB" onclick="showTab('B')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18M7 15h4"/></svg><span>ยอดคงเหลือ</span></button>
+  <button id="tabH" onclick="showTab('H')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span>ประวัติ</span></button>
+  <button id="tabU" class="hidden" onclick="showTab('U')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="4"/><path d="M2 21v-1a6 6 0 0 1 12 0v1M16 4a4 4 0 0 1 0 8M22 21v-1a6 6 0 0 0-4-5.6"/></svg><span>ผู้ใช้</span></button>
+</nav>
 
 <datalist id="coachList"></datalist>
 <datalist id="timeList"></datalist>
@@ -265,7 +284,13 @@
     [].forEach.call(document.querySelectorAll('#themeBar button'), function (b) { b.className = b.getAttribute('data-t') === t ? 'on' : ''; });
     try { localStorage.setItem('smashitTheme', t); } catch (e) {}
   }
-  function toggleThemeBar() { var b = el('themeBar'); b.className = b.className ? '' : 'hidden'; }
+  function openMenu() { el('menuDim').className = ''; el('menuSheet').className = ''; }
+  function closeMenu() { el('menuDim').className = 'hidden'; el('menuSheet').className = 'hidden'; }
+  var TAB_TITLE = { C: 'เช็คชื่อ', A: 'แจ้งเตือนแพ็กเกจ', B: 'ยอดคงเหลือ', H: 'ประวัติการเช็คชื่อ', U: 'ผู้ใช้และ PIN' };
+  function setSub(t) {
+    var d = new Date(), th = ['อา.', 'จ.', 'อ.', 'พ.', 'พฤ.', 'ศ.', 'ส.'], m = ['ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.', 'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.'];
+    el('hSub').textContent = (TAB_TITLE[t] || '') + ' · ' + th[d.getDay()] + ' ' + d.getDate() + ' ' + m[d.getMonth()] + ' ' + (d.getFullYear() + 543);
+  }
   (function () { var t = 'grass'; try { t = localStorage.getItem('smashitTheme') || 'grass'; } catch (e) {} setTheme(t); })();
   function mk(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
   function pillClass(s) { return String(s || '').split(' ')[0]; }
@@ -277,6 +302,7 @@
       el('sec' + x).className = t === x ? '' : 'hidden';
     });
     el('secL').className = 'hidden';
+    setSub(t); window.scrollTo(0, 0);
     if (t === 'U') loadUsers();
     if (t === 'A' && DATA) refresh();
     if (t === 'H' && DATA) { editing = false; loadHist(); }
@@ -914,6 +940,7 @@
     ['C', 'A', 'B', 'H', 'U'].forEach(function (x) { el('sec' + x).className = 'hidden'; });
     el('bulkBar').className = 'hidden';
     el('who').textContent = ''; el('outBtn').className = 'hidden';
+    el('profBox').className = 'prof hidden'; el('avBtn').textContent = '🎨'; el('hSub').textContent = 'Class Checklist';
     el('secL').className = '';
     el('lTitle').textContent = mode === 'setup' ? 'ตั้งค่าครั้งแรก' : 'เข้าสู่ระบบ';
     el('lSetup').className = mode === 'setup' ? '' : 'hidden';
@@ -928,8 +955,12 @@
   function startApp() {
     el('secL').className = 'hidden';
     el('tabsBar').className = 'tabs';
-    el('who').textContent = '👤 ' + ME.name;
-    el('outBtn').className = '';
+    var nm = String(ME.name || '?');
+    el('who').textContent = nm; el('whoRole').textContent = isAdmin() ? 'Admin' : 'Coach';
+    el('avBig').textContent = nm.charAt(0).toUpperCase(); el('avBtn').textContent = nm.charAt(0).toUpperCase();
+    el('profBox').className = 'prof';
+    el('outBtn').className = 'btn sec out';
+    setSub('C');
     el('tabU').className = isAdmin() ? '' : 'hidden';
     loadData();
   }
