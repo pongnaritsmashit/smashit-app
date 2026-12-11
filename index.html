@@ -611,7 +611,7 @@
     sel.appendChild(mk('option', '', '— เลือกคลาส —')).value = '';
     schedLocked = sc.length > 0;
     (schedLocked ? sc : DATA.classes.map(function (c) { return { cls: c, time: '' }; })).forEach(function (x) {
-      var o = mk('option', '', plainCls(x.cls) + (schedLocked ? ' · ' + x.time : '')); o.value = x.cls; sel.appendChild(o);
+      var o = mk('option', '', plainCls(x.cls)); o.value = x.cls; sel.appendChild(o);
     });
     if (cur && [].some.call(sel.options, function (o) { return o.value === cur; })) sel.value = cur;
     else if (schedLocked && sc.length === 1) sel.value = sc[0].cls;
@@ -1048,6 +1048,7 @@
     var canDel = Number(k.usedLog || 0) === 0;
     var canClose = Number(k.remaining) > 0;
     var info = mk('div', 'muted', canDel ? 'แพ็กเกจนี้ยังไม่เคยเช็คชื่อใน Log ลบได้'
+      : !canClose ? 'แพ็กเกจนี้ใช้ครบแล้ว (เหลือ 0) และมีประวัติใน Log จึงลบไม่ได้ ไม่ต้องปิด เพราะเหลือ 0 อยู่แล้ว'
       : 'แพ็กเกจนี้มีการเช็คชื่อใน Log แล้ว ลบไม่ได้ ถ้าลูกค้าไม่ต่อให้กด "ปิดแพ็กเกจ" (เหลือ 0 แต่ประวัติอยู่ครบ)');
     box.appendChild(info);
     var bs = mk('div', 'btns');
