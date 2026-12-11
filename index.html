@@ -164,10 +164,12 @@
     <div class="card">
       <label>วันที่</label>
       <input type="date" id="date">
-      <label>คลาส</label>
+      <label>คลาส <span class="muted" id="schedNote"></span></label>
       <select id="cls"></select>
+      <div class="muted" id="clsInfo"></div>
       <label>เวลา</label>
       <select id="time"></select>
+      <label><input type="checkbox" id="special" style="width:auto"> คลาสพิเศษ / ชดเชย (เลือกคลาสและเวลาเองได้ทุกคลาส)</label>
 
       <div class="sep"></div>
       <label>นักเรียนแพ็กเกจ (ติ๊กได้หลายคน · กด + ถ้าใช้แพ็กเดียวกันหลายคน)</label>
@@ -187,7 +189,8 @@
     <button class="btn" id="saveBtn" onclick="save(false)">บันทึกเช็คชื่อ</button>
     <div id="dupBox" class="hidden">
       <div class="msg err" id="dupText"></div>
-      <button class="btn sec" onclick="save(true)">ใช่ บันทึกเลย</button>
+      <button class="btn hidden" id="newPkgBtn" onclick="save(true, true)">เปิดแพ็กใหม่รอชำระ และย้ายครั้งที่เกินไปให้</button>
+      <button class="btn sec" onclick="save(true)">ใช่ บันทึกเลย (ลงเกินในแพ็กเดิม)</button>
     </div>
   </section>
 
@@ -571,6 +574,65 @@
     sel.value = cur || '';
   }
 
+  // ---- v20: weekly schedule (Hommy, 11 Dec 2026). day 0 = Sunday ----
+  var SCHED = {
+    1: [['red', '16:00-17:00'], ['orange', '16:00-17:00'], ['junior', '17:00-19:00'], ['beginner', '19:00-20:00'], ['pre', '19:00-21:00']],
+    2: [['beginner', '9:00-10:00'], ['junior', '17:00-19:00'], ['inter', '19:00-21:00'], ['advance', '19:00-21:00']],
+    3: [['orange', '16:00-17:00'], ['green', '16:00-17:00'], ['junior', '17:00-19:00'], ['beginner', '19:00-20:00']],
+    4: [['beginner', '9:00-10:00'], ['junior', '17:00-19:00'], ['advance', '19:00-21:00']],
+    5: [['red', '16:00-17:00'], ['junior', '17:00-19:00'], ['beginner', '19:00-20:00'], ['pre', '19:00-21:00']],
+    6: [['beginner', '13:00-14:00'], ['pre', '14:00-16:00']]
+  };
+  var DAYN = ['อาทิตย์', 'จันทร์', 'อังคาร', 'พุธ', 'พฤหัสบดี', 'ศุกร์', 'เสาร์'];
+  function clsKey(name) {
+    var n = String(name || '');
+    if (/🔴/.test(n)) return 'red'; if (/🟠/.test(n)) return 'orange'; if (/🟢/.test(n)) return 'green';
+    if (/Junior/i.test(n)) return 'junior'; if (/Beginner/i.test(n)) return 'beginner';
+    if (/Pre/i.test(n)) return 'pre'; if (/Intermediate/i.test(n)) return 'inter'; if (/Advance/i.test(n)) return 'advance';
+    return '';
+  }
+  function dayOf(iso) { var p = String(iso || '').split('-'); return p.length === 3 ? new Date(+p[0], +p[1] - 1, +p[2]).getDay() : -1; }
+  // classes scheduled on this date: [{cls: name in Classes tab, time}]
+  function schedFor(iso) {
+    var day = dayOf(iso), out = [];
+    (SCHED[day] || []).forEach(function (x) {
+      var c = (DATA.classes || []).filter(function (n) { return clsKey(n) === x[0]; })[0];
+      if (c) out.push({ cls: c, time: x[1] });
+    });
+    return out;
+  }
+  function plainCls(n) { return String(n).replace(/\s+/g, ' ').trim(); }
+  var schedLocked = false;
+  function applySched() {
+    if (!DATA) return;
+    var iso = el('date').value, sp = el('special').checked, sc = sp ? [] : schedFor(iso);
+    var sel = el('cls'), cur = sel.value;
+    sel.innerHTML = '';
+    sel.appendChild(mk('option', '', '— เลือกคลาส —')).value = '';
+    schedLocked = sc.length > 0;
+    (schedLocked ? sc : DATA.classes.map(function (c) { return { cls: c, time: '' }; })).forEach(function (x) {
+      var o = mk('option', '', plainCls(x.cls) + (schedLocked ? ' · ' + x.time : '')); o.value = x.cls; sel.appendChild(o);
+    });
+    if (cur && [].some.call(sel.options, function (o) { return o.value === cur; })) sel.value = cur;
+    else if (schedLocked && sc.length === 1) sel.value = sc[0].cls;
+    el('schedNote').textContent = sp ? '(คลาสพิเศษ)' : schedLocked ? '(ตามตาราง วัน' + DAYN[dayOf(iso)] + ')' :
+      (iso ? '(วัน' + DAYN[dayOf(iso)] + 'ไม่มีคลาสตามตาราง เลือกได้ทุกคลาส)' : '');
+    onClsChange();
+  }
+  function onClsChange() {
+    var c = el('cls').value, rate = DATA && DATA.prices && DATA.prices[c];
+    el('clsInfo').textContent = c && rate ? 'Drop-in ' + Number(String(rate).replace(/,/g, '')).toLocaleString() + ' บาท/ครั้ง' : '';
+    if (schedLocked) {
+      var m = schedFor(el('date').value).filter(function (x) { return x.cls === c; })[0];
+      timeOpts(el('time'), m ? m.time : '');
+      el('time').disabled = true;
+    } else el('time').disabled = false;
+    updateSaveLabel();
+  }
+  el('date').addEventListener('change', applySched); el('date').addEventListener('input', applySched);
+  el('special').addEventListener('change', applySched);
+  el('cls').addEventListener('change', onClsChange);
+
   function loadData() {
     el('loading').className = 'muted';
     google.script.run.withSuccessHandler(function (d) {
@@ -578,12 +640,10 @@
       el('loading').className = 'hidden';
       if (!el('date').value) el('date').value = d.today;
       if (!el('hFrom').value) { el('hFrom').value = d.today; el('hTo').value = d.today; }
-      var sel = el('cls'); sel.innerHTML = '';
-      sel.appendChild(mk('option', '', '— เลือกคลาส —')).value = '';
-      d.classes.forEach(function (c) { var o = mk('option', '', c); o.value = c; sel.appendChild(o); });
       el('coachList').innerHTML = ''; d.coaches.forEach(function (c) { var o = mk('option'); o.value = c; el('coachList').appendChild(o); });
       el('timeList').innerHTML = ''; d.times.forEach(function (c) { var o = mk('option'); o.value = c; el('timeList').appendChild(o); });
       timeOpts(el('time'), '');
+      applySched();
       renderPkg(); renderBal(); renderAlerts(); showTab('C');
     }).withFailureHandler(function (e) {
       if (authErr(e)) return;
@@ -641,9 +701,9 @@
   function clearForm(keepDate) {
     picked = {}; el('dropins').value = ''; el('note').value = ''; el('q').value = '';
     el('cls').value = ''; el('time').value = '';
-    renderChips(); renderPkg();
+    applySched(); renderChips(); renderPkg();
   }
-  function save(force) {
+  function save(force, autoNew) {
     var list = QUEUE.slice();
     if (hasForm() || !list.length) list.push(formItem());
     el('saveBtn').disabled = true; el('saveBtn').textContent = 'กำลังบันทึก…';
@@ -657,6 +717,7 @@
         if (r.dup && r.dup.length) dt.appendChild(mk('div', '', 'มีในวันที่และคลาสนี้แล้ว: ' + r.dup.join(', ')));
         if (r.over && r.over.length) dt.appendChild(mk('div', '', 'เกินจำนวนที่เหลือ: ' + r.over.join(', ')));
         if (r.twice && r.twice.length) dt.appendChild(mk('div', '', 'มีคลาสเดียวกันซ้ำในรายการ: ' + r.twice.join(', ')));
+        el('newPkgBtn').className = (r.over && r.over.length) ? 'btn' : 'btn hidden';
         el('dupBox').className = '';
         el('dupBox').scrollIntoView({ behavior: 'smooth', block: 'center' });
         return;
@@ -664,12 +725,16 @@
       var d0 = list[0].date;
       QUEUE = []; renderQueue();
       showResult(r, d0); clearForm(); refresh();
+      if (r.created && r.created.length) {
+        var cm = mk('div', 'msg ok', '✓ เปิดแพ็กใหม่รอชำระ: ' + r.created.map(function (c) { return c.to + ' (ย้าย ' + c.n + ' ครั้งจาก ' + c.from + ')'; }).join(', ') + ' · ไปใส่วันที่ชำระที่แท็บยอดคงเหลือ');
+        el('cMsg').appendChild(cm);
+      }
     }).withFailureHandler(function (e) {
       if (authErr(e)) return;
       el('saveBtn').disabled = false; updateSaveLabel();
       var m = el('cMsg'); m.innerHTML = ''; m.appendChild(mk('div', 'msg err', 'บันทึกไม่สำเร็จ: ' + e.message));
       window.scrollTo(0, 0);
-    }).saveCheckins(TOKEN, list, force);
+    }).saveCheckins(TOKEN, list, force, !!autoNew);
   }
 
   // ---- Several classes in one save: queue ----
@@ -687,7 +752,9 @@
   function editQueued(i) {
     var it = QUEUE.splice(i, 1)[0];
     if (hasForm()) QUEUE.push(formItem());
-    el('date').value = it.date; el('cls').value = it.cls; timeOpts(el('time'), it.time);
+    el('date').value = it.date;
+    el('special').checked = !schedFor(it.date).some(function (x) { return x.cls === it.cls && x.time === it.time; });
+    applySched(); el('cls').value = it.cls; onClsChange(); timeOpts(el('time'), it.time);
     picked = {}; it.students.forEach(function (l) { picked[l] = (picked[l] || 0) + 1; });
     el('dropins').value = it.dropins.join('\n'); el('note').value = it.note;
     renderChips(); renderPkg(); renderQueue();
@@ -961,6 +1028,23 @@
   // ---- Delete / close package (Admin) ----
   function pkgAdminBox(d, k) {
     var box = mk('div'); box.style.marginTop = '14px'; d.appendChild(box);
+    if (k.status === 'No pay date') {
+      box.appendChild(mk('label', '', 'วันที่ชำระค่าแพ็กเกจ'));
+      var pd = mk('input'); pd.type = 'date'; box.appendChild(pd);
+      var pb = mk('button', 'btn', 'บันทึกวันที่ชำระ'); box.appendChild(pb);
+      var pm = mk('div'); box.appendChild(pm);
+      pb.onclick = function () {
+        if (!pd.value) { pm.innerHTML = ''; pm.appendChild(mk('div', 'msg err', 'กรุณาเลือกวันที่')); return; }
+        pb.disabled = true; pb.textContent = 'กำลังบันทึก…';
+        google.script.run.withSuccessHandler(function () {
+          el('apMsg').innerHTML = ''; el('apMsg').appendChild(mk('div', 'msg ok', '✓ บันทึกวันที่ชำระของ ' + k.label + ' แล้ว'));
+          el('detail').className = 'card hidden'; refresh(); window.scrollTo(0, 0);
+        }).withFailureHandler(function (e) {
+          if (authErr(e)) return; pb.disabled = false; pb.textContent = 'บันทึกวันที่ชำระ';
+          pm.innerHTML = ''; pm.appendChild(mk('div', 'msg err', e.message));
+        }).setPayDate(TOKEN, k.label, k.id, pd.value);
+      };
+    }
     var canDel = Number(k.usedLog || 0) === 0;
     var canClose = Number(k.remaining) > 0;
     var info = mk('div', 'muted', canDel ? 'แพ็กเกจนี้ยังไม่เคยเช็คชื่อใน Log ลบได้'
@@ -978,7 +1062,7 @@
       btn.disabled = true; btn.textContent = 'กำลังทำ…';
       google.script.run.withSuccessHandler(function (r) {
         el('apMsg').innerHTML = '';
-        el('apMsg').appendChild(mk('div', 'msg ok', r.mode === 'delete' ? '✓ ลบ ' + r.label + ' แล้ว' : '✓ ปิด ' + r.label + ' แล้ว (Sessions = ' + r.sessions + ', เหลือ 0)'));
+        el('apMsg').appendChild(mk('div', 'msg ok', r.mode === 'todropin' ? '✓ ยกเลิก ' + r.label + ' แล้ว ครั้งที่ใช้เปลี่ยนเป็น Drop-in' : r.mode === 'delete' ? '✓ ลบ ' + r.label + ' แล้ว' : '✓ ปิด ' + r.label + ' แล้ว (Sessions = ' + r.sessions + ', เหลือ 0)'));
         el('detail').className = 'card hidden'; el('bq').value = ''; refresh(); window.scrollTo(0, 0);
       }).withFailureHandler(function (e) {
         if (authErr(e)) return; btn.disabled = false; delete btn.dataset.armed; btn.textContent = btn.dataset.label;
@@ -992,6 +1076,11 @@
     if (canClose) {
       var bc = mk('button', 'btn sec', 'ปิดแพ็กเกจ (ให้เหลือ 0)'); bc.dataset.label = bc.textContent;
       arm(bc, 'กดอีกครั้งเพื่อยืนยันปิด', function () { go('close', bc); }); bs.appendChild(bc);
+    }
+    if (k.status === 'No pay date' && Number(k.usedLog || 0) > 0) {
+      var bt = mk('button', 'btn sec', 'ยกเลิกแพ็กนี้ (เปลี่ยนครั้งที่ใช้เป็น Drop-in แล้วลบ)'); bt.dataset.label = bt.textContent;
+      bt.style.color = 'var(--warn)'; bt.style.borderColor = 'var(--warn)';
+      arm(bt, 'กดอีกครั้งเพื่อยืนยัน', function () { go('todropin', bt); }); bs.appendChild(bt);
     }
     if (bs.children.length) box.appendChild(bs);
   }
