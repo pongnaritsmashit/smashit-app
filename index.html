@@ -12,7 +12,10 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Smash it">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link id="fontLink" rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Prompt:wght@400;500;600&display=swap">
 <style>
+  :root { --font:"Prompt"; }
   :root, body[data-theme="grass"] { --bg:#f2f4f3; --card:rgba(255,255,255,.9); --field:#f6f8f7; --ink:#17201b; --mut:#6b746f; --line:#e3e8e5;
           --acc:#1f7a4d; --acc2:#e6f3ec; --tab:#d7ecdf; --ov1:rgba(242,244,243,.55); --ov2:rgba(242,244,243,.8); --bgop:.55; --bar:rgba(255,255,255,.94); --sheet:#fff;
           --warn:#b3261e; --warnbg:#fdecea; --amber:#8a5a00; --amberbg:#fff4dc; }
@@ -23,7 +26,7 @@
           --warn:#ff8a80; --warnbg:#3d1f1f; --amber:#ffcc66; --amberbg:#3a2f14; }
   * { box-sizing:border-box; }
   html { -webkit-text-size-adjust:100%; background:#14213d; }
-  body { margin:0; min-height:100vh; position:relative; z-index:0; font-family:-apple-system,"Segoe UI",Roboto,"Noto Sans Thai",sans-serif; color:var(--ink); font-size:16px;
+  body { margin:0; min-height:100vh; position:relative; z-index:0; font-family:var(--font,-apple-system),-apple-system,"Segoe UI",Roboto,sans-serif; color:var(--ink); font-size:16px;
          background:var(--bg); -webkit-tap-highlight-color:transparent; }
   /* Court picture: its own fixed layer (iPhone ignores background-attachment:fixed) */
   body::before { content:''; position:fixed; inset:0; z-index:-1; opacity:var(--bgop);
@@ -97,11 +100,22 @@
   .step { display:inline-flex; align-items:center; gap:4px; flex:none; }
   .step span { display:inline-block; min-width:30px; text-align:center; padding:4px 0; border:1px solid var(--line); border-radius:6px; background:var(--field); font-weight:600; }
   .step b { min-width:18px; text-align:center; }
-  #alerts details { border-top:1px solid var(--line); padding:6px 0; }
-  #alerts details:first-of-type { border-top:0; }
-  #alerts summary { cursor:pointer; font-weight:600; padding:4px 0; }
-  #alerts .al { display:flex; justify-content:space-between; gap:8px; font-size:14px; padding:4px 0 4px 22px; }
-  #alerts .al .s { color:var(--mut); font-size:12px; text-align:right; }
+  .agrp { margin-bottom:12px; }
+  .agrp summary { list-style:none; display:flex; align-items:center; gap:12px; cursor:pointer; }
+  .agrp summary::-webkit-details-marker { display:none; }
+  .aic { width:42px; height:42px; border-radius:12px; display:flex; align-items:center; justify-content:center; flex:none; }
+  .aic svg { width:24px; height:24px; }
+  .aic.due { background:var(--warnbg); color:var(--warn); }
+  .aic.soon { background:var(--amberbg); color:var(--amber); }
+  .aic.exp { background:#e8edf5; color:#3d5a80; }
+  body[data-theme="night"] .aic.exp { background:#1e2a3a; color:#9db8db; }
+  .agrp .at { flex:1; } .agrp .at b { display:block; font-size:16px; } .agrp .at span { font-size:12px; color:var(--mut); }
+  .acnt { min-width:30px; text-align:center; font-weight:700; border-radius:99px; padding:2px 8px; background:var(--field); }
+  .agrp .al { display:flex; justify-content:space-between; gap:8px; font-size:14px; padding:9px 0; border-top:1px solid var(--line); }
+  .agrp .al .s { color:var(--mut); font-size:12px; text-align:right; }
+  .agrp[open] summary { margin-bottom:6px; }
+  .devRow { display:flex; align-items:center; gap:8px; padding:8px 0; border-top:1px solid var(--line); font-size:14px; }
+  .devRow .t { flex:1; } .devRow .s { font-size:12px; color:var(--mut); }
 </style>
 <style>header { padding-top:calc(10px + env(safe-area-inset-top)); }</style>
 </head>
@@ -180,7 +194,7 @@
   <!-- PACKAGE ALERTS -->
   <section id="secA" class="hidden">
     <div class="pageTitle">แจ้งเตือนแพ็กเกจ</div>
-    <div class="card" id="alerts"></div>
+    <div id="alerts"></div>
   </section>
 
   <!-- BALANCE -->
@@ -202,10 +216,8 @@
       <div id="apDup"></div>
       <div class="btns"><button class="btn" id="apSave" onclick="addPkg(false)">บันทึกแพ็กเกจ</button><button class="btn sec" onclick="closeAddPkg()">ยกเลิก</button></div>
     </div>
-    <div class="card">
-      <input id="bq" placeholder="ค้นชื่อหรือ ID">
-      <div class="list" id="balList"></div>
-    </div>
+    <div class="card" style="padding:10px;margin-top:12px"><input id="bq" placeholder="🔍 ค้นชื่อหรือ ID"></div>
+    <div id="balList"></div>
     <div class="card hidden" id="detail"></div>
   </section>
 
@@ -227,7 +239,9 @@
   <section id="secU" class="hidden">
     <div class="pageTitle">ผู้ใช้และ PIN</div>
     <div id="uMsg"></div>
+    <div class="card" id="devPend" style="border:2px solid var(--amber)"></div>
     <div class="card"><div class="list" id="uList" style="margin-top:0"></div></div>
+    <div class="card" id="devBox"></div>
     <div class="card">
       <h3 id="uTitle" style="margin-top:0">เพิ่มผู้ใช้</h3>
       <input type="hidden" id="uId">
@@ -239,7 +253,7 @@
       <div class="muted" id="uPinHint"></div>
       <div class="btns"><button class="btn" id="uSave" onclick="saveUserForm()">บันทึก</button><button class="btn sec" onclick="resetUserForm()">ล้างฟอร์ม</button></div>
     </div>
-    <div class="card muted">Admin: ทำได้ทุกอย่าง และตั้ง PIN ให้คนอื่น<br>Coach: เช็คชื่อ ดูยอด คัดลอกข้อความ LINE · แก้ประวัติได้เฉพาะของวันนี้ · ลบไม่ได้ · ไม่เห็นราคาและวันชำระ</div>
+    <div class="card muted">Admin: ทำได้ทุกอย่าง และตั้ง PIN ให้คนอื่น<br>Coach: เช็คชื่อ ดูยอด คัดลอกข้อความ LINE · แก้ประวัติได้เฉพาะของวันนี้ · ลบไม่ได้<br>เข้าใช้ได้เฉพาะเครื่องที่ Admin อนุมัติ: คนใหม่/เครื่องใหม่ใส่ PIN แล้วจะขึ้นรออนุมัติด้านบน</div>
   </section>
 </main>
 <nav class="tabs hidden" id="tabsBar">
@@ -247,7 +261,7 @@
   <button id="tabA" onclick="showTab('A')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg><span class="badge hidden" id="aBadge"></span><span>แจ้งเตือน</span></button>
   <button id="tabB" onclick="showTab('B')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18M7 15h4"/></svg><span>ยอดคงเหลือ</span></button>
   <button id="tabH" onclick="showTab('H')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span>ประวัติ</span></button>
-  <button id="tabU" class="hidden" onclick="showTab('U')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="4"/><path d="M2 21v-1a6 6 0 0 1 12 0v1M16 4a4 4 0 0 1 0 8M22 21v-1a6 6 0 0 0-4-5.6"/></svg><span>ผู้ใช้</span></button>
+  <button id="tabU" class="hidden" onclick="showTab('U')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="4"/><path d="M2 21v-1a6 6 0 0 1 12 0v1M16 4a4 4 0 0 1 0 8M22 21v-1a6 6 0 0 0-4-5.6"/></svg><span class="badge hidden" id="uBadge"></span><span>ผู้ใช้</span></button>
 </nav>
 
 <datalist id="coachList"></datalist>
@@ -354,8 +368,6 @@
       hd.appendChild(ga);
       hd.appendChild(mk('span', '', f.date + ' · ' + f.cls + (f.time ? ' · ' + f.time : '') + ' (' + list.length + ' คน)'));
       card.appendChild(hd);
-      var coaches = [f.coach1, f.coach2].filter(String).join(', ');
-      if (coaches) card.appendChild(mk('div', 'muted', 'Coach: ' + coaches));
       var tb = mk('table');
       list.forEach(function (x) {
         var tr = mk('tr');
@@ -422,6 +434,17 @@
     tr.parentNode.insertBefore(er, tr.nextSibling);
   }
 
+  // Fresh data as soon as the app is opened again or brought back to the front
+  var lastRefresh = 0;
+  function refreshNow() {
+    if (!DATA || Date.now() - lastRefresh < 5000) return;
+    lastRefresh = Date.now(); refresh();
+    if (el('secH').className !== 'hidden' && !editing && !selList().length) loadHist();
+    if (el('secU').className !== 'hidden') loadUsers();
+  }
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) refreshNow(); });
+  window.addEventListener('focus', refreshNow);
+  window.addEventListener('pageshow', refreshNow);
   // Auto refresh every 60 s so changes made directly in the Sheet show up here too
   setInterval(function () {
     if (document.hidden || !DATA) return;
@@ -576,7 +599,7 @@
   function renderPkg() {
     var q = el('q').value, all = el('showAll').checked, box = el('pkgList'), top = box.scrollTop;
     box.innerHTML = '';
-    DATA.packages.filter(function (k) { return (all || active(k) || picked[k.label]) && match(k, q); })
+    DATA.packages.filter(function (k) { return (all || active(k) || picked[k.label]) && !k.removed && match(k, q); })
       .forEach(function (k) {
         var row = mk('label', 'item');
         var cb = mk('input'); cb.type = 'checkbox'; cb.checked = !!picked[k.label];
@@ -704,39 +727,55 @@
     return out;
   }
 
-  // Alert box on the check-in page: packages to tell customers about (from Packages, refreshed with the data)
-  var alertOpen = { red: true, orange: true, yellow: true, grey: false };
-  function renderAlerts() {
-    var g = { red: [], orange: [], yellow: [], grey: [] };
+  // Package alerts (v18): 3 groups by what to do. Renewed / closed packages are left out.
+  var alertOpen = { due: true, soon: true, exp: false };
+  var AICON = {
+    due: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z"/></svg>',
+    soon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 22h14M5 2h14M17 22v-4.2a2 2 0 0 0-.6-1.4L12 12l-4.4 4.4a2 2 0 0 0-.6 1.4V22M7 2v4.2a2 2 0 0 0 .6 1.4L12 12l4.4-4.4a2 2 0 0 0 .6-1.4V2"/></svg>',
+    exp: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18M10 14l4 4M14 14l-4 4"/></svg>'
+  };
+  function alertGroups() {
+    var g = { due: [], soon: [], exp: [] };
     DATA.packages.forEach(function (k) {
       var rs = String(k.remaining).replace(/,/g, '').trim(), r = Number(rs);
-      if (rs === '' || isNaN(r)) return;
+      if (rs === '' || isNaN(r) || k.renewed || k.closed) return;
       var d = Number(String(k.daysLeft).trim()), hasD = String(k.daysLeft).trim() !== '' && !isNaN(d);
       var act = k.status === 'Valid' || k.status === 'No pay date';
-      if (r <= 0) g.red.push(k);
-      else if (act && r === 1) g.orange.push(k);
-      else if (k.status === 'Valid' && hasD && d >= 0 && d <= 14) g.yellow.push(k);
-      else if (k.status === 'Expired') g.grey.push(k);
+      if (r <= 0) g.due.push(k);
+      else if (act && (r === 1 || (k.status === 'Valid' && hasD && d >= 0 && d <= 14))) { k._why = r === 1 ? 'เหลือ 1 ครั้ง' : 'หมดอายุอีก ' + d + ' วัน'; g.soon.push(k); }
+      else if (k.status === 'Expired') g.exp.push(k);
     });
-    g.yellow.sort(function (a, b) { return Number(a.daysLeft) - Number(b.daysLeft); });
-    var nUrgent = g.red.length + g.orange.length + g.yellow.length, bd = el('aBadge');
-    bd.textContent = nUrgent; bd.className = nUrgent ? 'badge' : 'badge hidden';
+    g.soon.sort(function (a, b) { return (Number(a.daysLeft) || 999) - (Number(b.daysLeft) || 999); });
+    g.exp.sort(function (a, b) { return Number(b.daysLeft) - Number(a.daysLeft); });
+    return g;
+  }
+  function renderAlerts() {
+    var g = alertGroups(), n = g.due.length + g.soon.length, bd = el('aBadge'); // badge = what to act on now (expired group has its own count)
+    bd.textContent = n; bd.className = n ? 'badge' : 'badge hidden';
+    var ub = el('uBadge'); ub.textContent = DATA.pending || ''; ub.className = DATA.pending ? 'badge' : 'badge hidden';
     var box = el('alerts'); box.innerHTML = '';
-    box.appendChild(mk('div', '', 'แพ็กเกจที่ต้องแจ้งลูกค้า')).style.fontWeight = '700';
-    [['red', '🔴 ใช้ครบแล้ว'], ['orange', '🟠 เหลือ 1 ครั้ง'], ['yellow', '🟡 หมดอายุภายใน 14 วัน'], ['grey', '⚪ หมดอายุแล้ว แต่ยังเหลือครั้ง']]
+    box.appendChild(mk('div', 'muted', 'ตัวเลขบนไอคอนแจ้งเตือน = หมดแล้ว ' + g.due.length + ' + ใกล้หมด ' + g.soon.length + ' = ' + n)).style.margin = '0 4px 10px';
+    [['due', 'หมดแล้ว ต้องตามต่อแพ็ก', 'ใช้ครบแล้ว ทักลูกค้าเรื่องต่อแพ็กเกจ'],
+     ['soon', 'ใกล้หมด เตรียมแจ้ง', 'เหลือ 1 ครั้ง หรือหมดอายุภายใน 14 วัน'],
+     ['exp', 'หมดอายุแล้ว รีบตามมาใช้', 'ยังเหลือครั้ง ชวนลูกค้ากลับมาเรียน/ขยายอายุ']]
       .forEach(function (x) {
         var key = x[0], list = g[key];
-        var det = mk('details'); det.open = alertOpen[key] && list.length > 0;
+        var det = mk('details', 'card agrp'); det.open = alertOpen[key] && list.length > 0;
         det.addEventListener('toggle', function () { alertOpen[key] = det.open; });
-        det.appendChild(mk('summary', '', x[1] + ' (' + list.length + ')'));
+        var sm = mk('summary'), ic = mk('span', 'aic ' + key); ic.innerHTML = AICON[key];
+        var at = mk('span', 'at'); at.appendChild(mk('b', '', x[1])); at.appendChild(mk('span', '', x[2]));
+        sm.appendChild(ic); sm.appendChild(at); sm.appendChild(mk('span', 'acnt', String(list.length)));
+        det.appendChild(sm);
+        if (!list.length) det.appendChild(mk('div', 'muted', 'ไม่มี 👍'));
         list.forEach(function (k) {
-          var row = mk('div', 'al');
+          var row = mk('div', 'al'); row.style.cursor = 'pointer';
           row.appendChild(mk('span', '', k.label));
           var info = 'เหลือ ' + k.remaining + '/' + k.sessions;
-          if (key === 'yellow') info += ' · อีก ' + k.daysLeft + ' วัน';
+          if (key === 'soon') info += ' · ' + k._why;
           else if (k.expiry) info += ' · หมดอายุ ' + k.expiry;
           else if (k.status === 'No pay date') info += ' · ยังไม่ได้ใส่วันจ่าย';
           row.appendChild(mk('span', 's', info));
+          row.onclick = function () { showTab('B'); el('bq').value = k.id; renderBal(); openDetail(k.label); };
           det.appendChild(row);
         });
         box.appendChild(det);
@@ -827,16 +866,62 @@
     google.script.run.withSuccessHandler(function (d) { DATA = d; renderPkg(); renderBal(); renderAlerts(); }).withFailureHandler(authErr).getInitData(TOKEN);
   }
 
+  // Balance (v18): grouped. Packages cut off by the school ("ตัดออก") are hidden.
+  var balOpen = { act: true, full: false, over: true, exp: false };
+  function balGroup(k) {
+    var r = Number(String(k.remaining).replace(/,/g, '').trim());
+    if (String(k.remaining).trim() === '' || isNaN(r)) return 'act';
+    if (r < 0) return 'over';
+    if (r === 0) return 'full';
+    if (k.status === 'Expired') return 'exp';
+    return 'act';
+  }
   function renderBal() {
-    var q = el('bq').value, box = el('balList'); box.innerHTML = '';
-    DATA.packages.filter(function (k) { return match(k, q); }).forEach(function (k) {
-      var row = mk('div', 'item'); row.style.cursor = 'pointer';
-      var t = mk('div', 't'); t.appendChild(mk('div', '', k.label));
-      t.appendChild(mk('div', 's', 'เหลือ ' + k.remaining + '/' + k.sessions + (k.expiry ? ' · หมดอายุ ' + k.expiry : '')));
-      row.appendChild(t); row.appendChild(mk('span', 'pill ' + pillClass(k.status), k.status));
-      row.onclick = function () { openDetail(k.label); };
-      box.appendChild(row);
-    });
+    var q = el('bq').value, box = el('balList'), g = { act: [], full: [], over: [], exp: [] };
+    box.innerHTML = '';
+    DATA.packages.forEach(function (k) { if (!k.removed && match(k, q)) g[balGroup(k)].push(k); });
+    g.exp.sort(function (a, b) { return Number(b.daysLeft) - Number(a.daysLeft); });
+    [['act', 'ใช้งานอยู่', 'Valid'], ['over', 'ใช้เกิน (รอชำระ)', 'Expired'], ['full', 'แพ็กเกจครบแล้ว', 'No'], ['exp', 'แพ็กเกจหมดอายุ', '']]
+      .forEach(function (x) {
+        var key = x[0], list = g[key];
+        if (key === 'over' && !list.length && !q) return;
+        var det = mk('details', 'card agrp'); det.open = list.length > 0 && (q ? true : balOpen[key]);
+        det.addEventListener('toggle', function () { if (!q) balOpen[key] = det.open; });
+        var sm = mk('summary'), at = mk('span', 'at'); at.appendChild(mk('b', '', x[1]));
+        sm.appendChild(at); sm.appendChild(mk('span', 'acnt pill ' + x[2], String(list.length)));
+        det.appendChild(sm);
+        if (!list.length) det.appendChild(mk('div', 'muted', q ? 'ไม่พบ' : 'ไม่มี'));
+        list.forEach(function (k) {
+          var row = mk('div', 'item'); row.style.cursor = 'pointer'; row.style.padding = '10px 0';
+          var t = mk('div', 't'); t.appendChild(mk('div', '', k.label));
+          t.appendChild(mk('div', 's', 'เหลือ ' + k.remaining + '/' + k.sessions + (k.expiry ? ' · หมดอายุ ' + k.expiry : (k.status === 'No pay date' ? ' · ยังไม่ใส่วันจ่าย' : ''))));
+          row.appendChild(t);
+          if (key === 'exp' && isAdmin()) {
+            var del = mk('button', 'pill Expired', 'ลบ'); del.style.border = '0';
+            del.onclick = function (e) { e.stopPropagation(); dropPkg(del, k); };
+            row.appendChild(del);
+          } else if (key === 'act') row.appendChild(mk('span', 'pill ' + pillClass(k.status), k.status === 'No pay date' ? 'รอวันจ่าย' : 'Valid'));
+          row.onclick = function () { openDetail(k.label); };
+          det.appendChild(row);
+        });
+        box.appendChild(det);
+      });
+  }
+  function dropPkg(b, k) {
+    if (b.dataset.armed !== '1') {
+      b.dataset.armed = '1'; b.textContent = 'แตะอีกครั้งเพื่อลบ ' + k.id;
+      setTimeout(function () { if (b.isConnected && b.dataset.armed === '1' && !b.disabled) { b.dataset.armed = ''; b.textContent = 'ลบ'; } }, 5000);
+      return;
+    }
+    b.disabled = true; b.textContent = 'กำลังลบ…';
+    google.script.run.withSuccessHandler(function (r) {
+      el('apMsg').innerHTML = '';
+      el('apMsg').appendChild(mk('div', 'msg ok', '✓ ลบ ' + r.label + ' ออกจากรายการแล้ว' + (r.mode === 'drop' ? ' (ประวัติใน Log ยังอยู่ครบ)' : ' (สำเนาเก็บไว้ในแท็บ _deleted)')));
+      refresh();
+    }).withFailureHandler(function (e) {
+      if (authErr(e)) return; b.disabled = false; b.dataset.armed = ''; b.textContent = 'ลบ';
+      el('apMsg').innerHTML = ''; el('apMsg').appendChild(mk('div', 'msg err', e.message));
+    }).removePackage(TOKEN, k.label, k.id, 'drop');
   }
 
   function openDetail(label) {
@@ -848,9 +933,7 @@
       var tb = mk('table');
       [['Package', k.pkg], ['Payment date', k.pay || '-'], ['Expiry', k.expiry || '-'], ['Price', k.price || '-'],
        ['Sessions', k.sessions], ['ใช้ก่อน 1 ธ.ค.', k.usedBefore], ['ใช้ใน Log', k.usedLog],
-       ['Remaining', k.remaining], ['Status', k.status]].filter(function (x) {
-        return isAdmin() || (x[0] !== 'Payment date' && x[0] !== 'Price');
-      }).forEach(function (x) {
+       ['Remaining', k.remaining], ['Status', k.status]].forEach(function (x) {
         var tr = mk('tr'); tr.appendChild(mk('th', '', x[0])); tr.appendChild(mk('td', '', x[1])); tb.appendChild(tr);
       });
       d.appendChild(tb);
@@ -927,6 +1010,11 @@
     try { d = localStorage.getItem('smashitDev') || ''; if (!d) { d = 'd' + Math.random().toString(36).slice(2) + Date.now().toString(36); localStorage.setItem('smashitDev', d); } } catch (e) { d = 'web'; }
     return d;
   }
+  function devLabel() {
+    var u = navigator.userAgent || '', k = /iPhone/.test(u) ? 'iPhone' : /iPad/.test(u) ? 'iPad' : /Android/.test(u) ? 'Android' : /Mac/.test(u) ? 'Mac' : /Windows/.test(u) ? 'Windows' : 'เครื่องอื่น';
+    var app = (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone ? ' (แอป)' : ' (เว็บ)';
+    return k + app;
+  }
   function setToken(t) { TOKEN = t || ''; try { if (t) localStorage.setItem('smashitToken', t); else localStorage.removeItem('smashitToken'); } catch (e) {} }
   function authErr(e) {
     if (String(e && e.message || e).indexOf('LOGIN:') < 0) return false;
@@ -975,7 +1063,11 @@
     } else {
       if (!pin) { fail('กรุณาใส่ PIN'); return; }
       b.disabled = true;
-      google.script.run.withSuccessHandler(ok).withFailureHandler(fail).login(pin, devId());
+      google.script.run.withSuccessHandler(ok).withFailureHandler(function (e) {
+        var m = String(e && e.message || e);
+        if (m.indexOf('WAIT:') === 0) { b.disabled = false; el('lPin').value = ''; el('lMsg').innerHTML = ''; el('lMsg').appendChild(mk('div', 'msg ok', '⏳ ' + m.slice(5).trim())); return; }
+        fail(e);
+      }).login(pin, devId(), devLabel());
     }
   }
   function doLogout() {
@@ -992,7 +1084,7 @@
       else showLogin('closed', 'แอปยังไม่เปิดใช้งาน กรุณาติดต่อ Admin');
     }).withFailureHandler(function (e) {
       el('loading').textContent = 'โหลดไม่สำเร็จ: ' + e.message;
-    }).getAuthState(TOKEN);
+    }).getAuthState(TOKEN, devId(), devLabel());
   }
 
   // ================= Users (Admin) =================
@@ -1001,6 +1093,47 @@
     google.script.run.withSuccessHandler(renderUsers).withFailureHandler(function (e) {
       if (authErr(e)) return; uMsg('err', e.message);
     }).listUsers(TOKEN);
+    loadDevices();
+  }
+  function loadDevices() {
+    google.script.run.withSuccessHandler(renderDevices).withFailureHandler(function (e) {
+      if (authErr(e)) return; uMsg('err', e.message);
+    }).listDevices(TOKEN);
+  }
+  function devBtn(text, cls, uid, dev, act, msg) {
+    var b = mk('button', 'pill ' + cls, text); b.style.border = '0';
+    b.onclick = function () {
+      if (act === 'remove' && b.dataset.armed !== '1') { b.dataset.armed = '1'; b.textContent = 'แตะอีกครั้ง'; setTimeout(function () { b.dataset.armed = ''; b.textContent = text; }, 4000); return; }
+      b.disabled = true;
+      google.script.run.withSuccessHandler(function (l) { uMsg('ok', msg); renderDevices(l); refresh(); })
+        .withFailureHandler(function (e) { if (authErr(e)) return; b.disabled = false; uMsg('err', e.message); }).setDevice(TOKEN, uid, dev, act);
+    };
+    return b;
+  }
+  function renderDevices(list) {
+    var p = el('devPend'), box = el('devBox'), nP = 0; p.innerHTML = ''; box.innerHTML = '';
+    p.appendChild(mk('div', '', '⏳ เครื่องรออนุมัติ')).style.fontWeight = '700';
+    box.appendChild(mk('div', '', 'เครื่องที่อนุมัติแล้ว')).style.fontWeight = '700';
+    list.forEach(function (u) {
+      u.pend.forEach(function (d) {
+        nP++;
+        var r = mk('div', 'devRow'), t = mk('div', 't');
+        t.appendChild(mk('div', '', u.name + ' · ' + d.label)); t.appendChild(mk('div', 's', 'ขอเข้าเมื่อ ' + d.at));
+        r.appendChild(t);
+        r.appendChild(devBtn('อนุมัติ', 'Valid', u.id, d.dev, 'approve', '✓ อนุมัติเครื่องของ ' + u.name + ' แล้ว ให้เจ้าตัวใส่ PIN อีกครั้ง'));
+        r.appendChild(devBtn('ไม่อนุมัติ', 'Expired', u.id, d.dev, 'reject', 'ลบคำขอแล้ว'));
+        p.appendChild(r);
+      });
+      u.devs.forEach(function (d) {
+        var r = mk('div', 'devRow'), t = mk('div', 't');
+        t.appendChild(mk('div', '', u.name + ' · ' + d.label)); t.appendChild(mk('div', 's', 'อนุมัติเมื่อ ' + d.at + (d.dev === devId() ? ' · เครื่องนี้' : '')));
+        r.appendChild(t);
+        if (d.dev !== devId()) r.appendChild(devBtn('ถอดสิทธิ์', 'Expired', u.id, d.dev, 'remove', '✓ ถอดสิทธิ์เครื่องแล้ว (ออกจากระบบทันที)'));
+        box.appendChild(r);
+      });
+    });
+    p.className = nP ? 'card' : 'card hidden';
+    if (DATA) { DATA.pending = nP; var ub = el('uBadge'); ub.textContent = nP || ''; ub.className = nP ? 'badge' : 'badge hidden'; }
   }
   function renderUsers(list) {
     var box = el('uList'); box.innerHTML = '';
