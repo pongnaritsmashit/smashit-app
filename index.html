@@ -59,6 +59,26 @@
                  display:flex; flex-direction:column; align-items:center; gap:3px; cursor:pointer; font-family:inherit; }
   .tabs button svg { width:25px; height:25px; }
   .tabs button.on { color:var(--acc); font-weight:700; }
+  /* v22 dashboard */
+  .sChips { display:flex; gap:6px; flex-wrap:wrap; margin:2px 0 10px; }
+  .sChips button { border:1px solid var(--line); background:var(--field); color:var(--ink); border-radius:99px; padding:6px 12px; font:inherit; font-size:13px; cursor:pointer; }
+  .sChips button.on { background:var(--acc); color:#fff; border-color:var(--acc); font-weight:600; }
+  .sKpi { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:12px; }
+  .sKpi div { background:var(--card); border-radius:14px; padding:10px 12px; box-shadow:0 1px 3px rgba(0,0,0,.08); }
+  .sKpi b { display:block; font-size:24px; line-height:1.15; } .sKpi span { color:var(--mut); font-size:12px; }
+  .sRow { display:flex; align-items:center; gap:8px; margin:6px 0; font-size:13px; }
+  .sRow .n { width:152px; flex:none; font-size:12.5px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .sRow .bar { flex:1; height:14px; background:var(--line); border-radius:4px; overflow:hidden; } .sRow .bar i { display:block; height:100%; background:var(--acc); border-radius:4px; }
+  .sRow .bar i.d { background:var(--amber); } .sRow .v { width:44px; text-align:right; flex:none; }
+  .sTrend { display:flex; align-items:flex-end; gap:2px; height:90px; margin-top:6px; } .sTrend i { flex:1; background:var(--acc); border-radius:3px 3px 0 0; min-height:2px; } .sTrend i.z { background:var(--line); }
+  .sAxis { display:flex; justify-content:space-between; color:var(--mut); font-size:11px; margin-top:3px; }
+  table.sHm { border-collapse:separate; border-spacing:3px; width:100%; font-size:11px; text-align:center; } .sHm th { font-weight:400; color:var(--mut); }
+  .sHm td { position:relative; height:28px; background:var(--line); border-radius:5px; overflow:hidden; } .sHm td i { position:absolute; inset:0; background:var(--acc); } .sHm td span { position:relative; }
+  .sPk { display:grid; grid-template-columns:1fr 1fr; gap:8px; } .sPk div { background:var(--field); border-radius:10px; padding:8px 10px; } .sPk b { font-size:20px; display:block; } .sPk span { font-size:12px; color:var(--mut); }
+  .sNm { display:flex; justify-content:space-between; gap:8px; font-size:13px; padding:5px 0; border-bottom:1px solid var(--line); } .sNm:last-child { border:0; } .sNm span { color:var(--mut); text-align:right; }
+  .sAdm { border:1px dashed var(--mut); } .sTag { font-size:11px; background:var(--amberbg); color:var(--amber); border-radius:6px; padding:1px 7px; margin-left:6px; font-weight:400; }
+  .sPill { display:inline-block; padding:2px 9px; border-radius:99px; font-size:12px; margin:2px 4px 2px 0; background:var(--warnbg); color:var(--warn); }
+  #sImgBox { position:fixed; inset:0; z-index:30; background:rgba(0,0,0,.85); overflow:auto; padding:16px; text-align:center; } #sImgBox img { max-width:100%; border-radius:10px; } #sImgBox .btn { max-width:420px; margin:10px auto 0; }
   main { padding:14px 14px calc(96px + env(safe-area-inset-bottom)); max-width:640px; margin:0 auto; }
   .card { background:var(--card); border:0; border-radius:16px; padding:14px; margin-bottom:12px; box-shadow:0 1px 3px rgba(0,0,0,.08); }
   label { display:block; font-size:13px; color:var(--mut); margin:10px 0 5px; }
@@ -239,6 +259,31 @@
   </section>
 
   <!-- USERS (Admin only) -->
+  <!-- STATS (v22) -->
+  <section id="secS" class="hidden">
+    <div class="pageTitle">สรุป</div>
+    <div class="card">
+      <div class="sChips" id="sChips">
+        <button data-r="month" class="on">เดือนนี้</button><button data-r="7">7 วันล่าสุด</button><button data-r="prev">เดือนก่อน</button><button data-r="custom">เลือกช่วง</button>
+      </div>
+      <div id="sCustom" class="hidden">
+        <div style="display:flex;gap:8px;margin-bottom:8px">
+          <div style="flex:1"><label>ตั้งแต่</label><input type="date" id="sFrom"></div><div style="flex:1"><label>ถึง</label><input type="date" id="sTo"></div>
+        </div>
+      </div>
+      <label>คลาส</label><select id="sCls"><option value="">ทุกคลาส</option></select>
+      <div class="muted" id="sRange" style="margin-top:8px"></div>
+    </div>
+    <div id="sMsg"></div>
+    <div id="sOut"></div>
+    <div class="card" id="sTools" style="display:none">
+      <button class="btn" id="sPng">บันทึกเป็นรูป (PNG)</button>
+      <button class="btn sec" id="sCsv" style="margin-top:8px">ดาวน์โหลดรายการเช็คชื่อ (CSV)</button>
+      <div id="sFile" style="margin-top:8px"></div>
+      <div class="muted" style="margin-top:8px">รูปและไฟล์มีชื่อนักเรียน (รวมเด็ก) ส่งภายในทีมเท่านั้น ไม่ส่งในกลุ่มผู้ปกครอง</div>
+    </div>
+  </section>
+
   <section id="secU" class="hidden">
     <div class="pageTitle">ผู้ใช้และ PIN</div>
     <div id="uMsg"></div>
@@ -264,6 +309,7 @@
   <button id="tabA" onclick="showTab('A')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg><span class="badge hidden" id="aBadge"></span><span>แจ้งเตือน</span></button>
   <button id="tabB" onclick="showTab('B')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18M7 15h4"/></svg><span>ยอดคงเหลือ</span></button>
   <button id="tabH" onclick="showTab('H')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span>ประวัติ</span></button>
+  <button id="tabS" onclick="showTab('S')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><span>สรุป</span></button>
   <button id="tabU" class="hidden" onclick="showTab('U')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="4"/><path d="M2 21v-1a6 6 0 0 1 12 0v1M16 4a4 4 0 0 1 0 8M22 21v-1a6 6 0 0 0-4-5.6"/></svg><span class="badge hidden" id="uBadge"></span><span>ผู้ใช้</span></button>
 </nav>
 
@@ -303,7 +349,7 @@
   }
   function openMenu() { el('menuDim').className = ''; el('menuSheet').className = ''; }
   function closeMenu() { el('menuDim').className = 'hidden'; el('menuSheet').className = 'hidden'; }
-  var TAB_TITLE = { C: 'เช็คชื่อ', A: 'แจ้งเตือนแพ็กเกจ', B: 'ยอดคงเหลือ', H: 'ประวัติการเช็คชื่อ', U: 'ผู้ใช้และ PIN' };
+  var TAB_TITLE = { C: 'เช็คชื่อ', A: 'แจ้งเตือนแพ็กเกจ', B: 'ยอดคงเหลือ', H: 'ประวัติการเช็คชื่อ', S: 'สรุป', U: 'ผู้ใช้และ PIN' };
   function setSub(t) {
     var d = new Date(), th = ['อา.', 'จ.', 'อ.', 'พ.', 'พฤ.', 'ศ.', 'ส.'], m = ['ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.', 'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.'];
     el('hSub').textContent = (TAB_TITLE[t] || '') + ' · ' + th[d.getDay()] + ' ' + d.getDate() + ' ' + m[d.getMonth()] + ' ' + (d.getFullYear() + 543);
@@ -314,17 +360,252 @@
   function active(k) { return k.status === 'Valid' || k.status === 'No pay date'; }
 
   function showTab(t) {
-    ['C', 'A', 'B', 'H', 'U'].forEach(function (x) {
+    ['C', 'A', 'B', 'H', 'S', 'U'].forEach(function (x) {
       el('tab' + x).className = (t === x ? 'on' : '') + (x === 'U' && !isAdmin() ? ' hidden' : '');
       el('sec' + x).className = t === x ? '' : 'hidden';
     });
     el('secL').className = 'hidden';
     setSub(t); window.scrollTo(0, 0);
     if (t === 'U') loadUsers();
+    if (t === 'S' && DATA) loadStats();
     if (t === 'A' && DATA) refresh();
     if (t === 'H' && DATA) { editing = false; loadHist(); }
     if (t === 'B' && DATA) refresh();
     if (el('apCard').className.indexOf('hidden') >= 0) el('apOpen').className = isAdmin() ? 'btn sec' : 'btn sec hidden';
+  }
+
+  // ================= v22 Dashboard ("สรุป") =================
+  var STATS = null, sKey = 'month', sInit = false, sSeq = 0;
+  var SDAY = ['อา', 'จ', 'อ', 'พ', 'พฤ', 'ศ', 'ส'];
+  function sIso(d) { return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
+  function sDate(iso) { return new Date(iso + 'T12:00:00'); }
+  function sD(iso) { return iso.slice(8) + '/' + iso.slice(5, 7) + '/' + iso.slice(0, 4); }
+  function sDM(iso) { return Number(iso.slice(8)) + '/' + Number(iso.slice(5, 7)); }
+  function sRangeFor(k) {
+    var t = sDate(DATA.today), a, b;
+    if (k === 'month') { a = new Date(t.getFullYear(), t.getMonth(), 1, 12); b = t; }
+    else if (k === '7') { a = new Date(t); a.setDate(a.getDate() - 6); b = t; }
+    else if (k === 'prev') { a = new Date(t.getFullYear(), t.getMonth() - 1, 1, 12); b = new Date(t.getFullYear(), t.getMonth(), 0, 12); }
+    else return [el('sFrom').value, el('sTo').value];
+    return [sIso(a), sIso(b)];
+  }
+  function sInitUi() {
+    if (sInit) return; sInit = true;
+    var sel = el('sCls');
+    DATA.classes.forEach(function (c) { var o = mk('option', '', plainCls(c)); o.value = c; sel.appendChild(o); });
+    [].forEach.call(el('sChips').children, function (b) {
+      b.onclick = function () {
+        sKey = b.getAttribute('data-r');
+        [].forEach.call(el('sChips').children, function (x) { x.className = x === b ? 'on' : ''; });
+        el('sCustom').className = sKey === 'custom' ? '' : 'hidden';
+        if (sKey === 'custom' && !el('sFrom').value) { el('sFrom').value = sRangeFor('month')[0]; el('sTo').value = DATA.today; }
+        loadStats();
+      };
+    });
+    el('sFrom').onchange = el('sTo').onchange = function () { if (sKey === 'custom') loadStats(); };
+    el('sCls').onchange = loadStats;
+    el('sPng').onclick = exportPng; el('sCsv').onclick = exportCsv;
+  }
+  function loadStats() {
+    if (!DATA) return;
+    sInitUi();
+    var r = sRangeFor(sKey);
+    if (!r[0] || !r[1]) { el('sOut').innerHTML = ''; el('sTools').style.display = 'none'; return; }
+    el('sRange').textContent = sD(r[0] <= r[1] ? r[0] : r[1]) + ' – ' + sD(r[0] <= r[1] ? r[1] : r[0]) + ' · นับจากข้อมูลใน Log ตั้งแต่ 1 ธ.ค. 2569';
+    el('sMsg').innerHTML = ''; el('sOut').innerHTML = ''; el('sOut').appendChild(mk('div', 'muted', 'กำลังโหลด…'));
+    var my = ++sSeq;
+    google.script.run.withSuccessHandler(function (s) { if (my !== sSeq) return; STATS = s; renderStats(s); })
+      .withFailureHandler(function (e) {
+        if (my !== sSeq || authErr(e)) return;
+        el('sOut').innerHTML = ''; el('sMsg').appendChild(mk('div', 'msg err', e.message));
+      }).getStats(TOKEN, r[0], r[1], el('sCls').value);
+  }
+  function sCard(title, sub) {
+    var c = mk('div', 'card'), h = mk('div'); h.style.cssText = 'font-weight:600;margin-bottom:8px;display:flex;justify-content:space-between;gap:8px';
+    h.appendChild(mk('span', '', title)); if (sub) { var m = mk('span', 'muted', sub); m.style.fontWeight = '400'; h.appendChild(m); }
+    c.appendChild(h); return c;
+  }
+  function sBars(c, list, max, cls) {
+    list.forEach(function (x) {
+      var r = mk('div', 'sRow'), b = mk('span', 'bar'), i = mk('i');
+      if (x.d) i.className = 'd'; i.style.width = (max ? x.v / max * 100 : 0) + '%'; b.appendChild(i);
+      r.appendChild(mk('span', 'n', x.n)); r.appendChild(b); r.appendChild(mk('span', 'v', x.t === undefined ? String(x.v) : x.t)); c.appendChild(r);
+    });
+  }
+  function sNames(h) { return h.names.length ? h.names.join(', ') + (h.n > h.names.length ? ' +' + (h.n - h.names.length) : '') : ''; }
+  function renderStats(s) {
+    var o = el('sOut'); o.innerHTML = '';
+    var k = mk('div', 'sKpi');
+    [[s.total, 'เช็คชื่อทั้งหมด (ครั้ง)'], [s.students, 'นักเรียนที่มาเรียน (คน)'],
+     [s.total ? Math.round(s.pkgN / s.total * 100) + '%' : '-', 'Package · Drop-in ' + (s.total ? 100 - Math.round(s.pkgN / s.total * 100) : 0) + '%'],
+     [s.avg, 'เฉลี่ยคนต่อคลาส (' + s.sessions + ' คลาส)']].forEach(function (x) {
+      var d = mk('div'); d.appendChild(mk('b', '', String(x[0]))); d.appendChild(mk('span', '', x[1])); k.appendChild(d);
+    });
+    o.appendChild(k);
+    if (s.total === 0) o.appendChild(mk('div', 'card muted', 'ไม่มีการเช็คชื่อในช่วงนี้'));
+    else {
+      var c = sCard('คนต่อคลาส (เฉลี่ยต่อครั้ง)', s.cls ? '' : 'เรียงมากไปน้อย');
+      sBars(c, s.byClass.map(function (x) { return { n: plainCls(x.cls), v: x.avg, t: x.avg + ' (' + x.sessions + ')' }; }), Math.max.apply(null, s.byClass.map(function (x) { return x.avg; })));
+      c.appendChild(mk('div', 'muted', 'ตัวเลขในวงเล็บ = จำนวนครั้งที่เปิดคลาส')); o.appendChild(c);
+
+      c = sCard('จำนวนคนเช็คชื่อรายวัน', sDM(s.trend[0][0]) + ' – ' + sDM(s.trend[s.trend.length - 1][0]));
+      var mx = Math.max.apply(null, s.trend.map(function (x) { return x[1]; })), tr = mk('div', 'sTrend');
+      s.trend.forEach(function (x) { var i = mk('i', x[1] ? '' : 'z'); i.style.height = (x[1] / mx * 100) + '%'; i.title = sD(x[0]) + ': ' + x[1]; tr.appendChild(i); });
+      c.appendChild(tr);
+      var ax = mk('div', 'sAxis'); ax.appendChild(mk('span', '', sDM(s.trend[0][0]))); ax.appendChild(mk('span', '', 'สูงสุด ' + mx + ' คน/วัน')); ax.appendChild(mk('span', '', sDM(s.trend[s.trend.length - 1][0])));
+      c.appendChild(ax); o.appendChild(c);
+
+      c = sCard('ช่วงเวลาที่คนเยอะ', 'คนต่อครั้งเฉลี่ย');
+      var times = [], wds = [], cell = {}, hm = 0;
+      s.heat.forEach(function (h) { if (times.indexOf(h.time) < 0) times.push(h.time); if (wds.indexOf(h.wd) < 0) wds.push(h.wd); cell[h.wd + '|' + h.time] = h.avg; hm = Math.max(hm, h.avg); });
+      wds.sort(function (a, b) { return (a || 7) - (b || 7); });
+      var tb = mk('table', 'sHm'), tr0 = mk('tr'); tr0.appendChild(mk('th'));
+      times.forEach(function (t) { tr0.appendChild(mk('th', '', t.replace(/:00/g, ''))); }); tb.appendChild(tr0);
+      wds.forEach(function (w) {
+        var r = mk('tr'); r.appendChild(mk('th', '', SDAY[w]));
+        times.forEach(function (t) {
+          var v = cell[w + '|' + t], td = mk('td');
+          if (v !== undefined) { var i = mk('i'); i.style.opacity = (0.2 + 0.8 * v / hm).toFixed(2); td.appendChild(i); td.appendChild(mk('span', '', String(v))); } else td.appendChild(mk('span', 'muted', '–'));
+          r.appendChild(td);
+        }); tb.appendChild(r);
+      });
+      c.appendChild(tb); o.appendChild(c);
+
+      c = sCard('ใครมาเรียนบ่อย (Top 10)', 'ครั้ง');
+      sBars(c, s.top.map(function (x) { return { n: x.name + (x.drop ? ' · Drop-in' : ''), v: x.n, d: x.drop }; }), s.top.length ? s.top[0].n : 1);
+      o.appendChild(c);
+    }
+    var h = s.health;
+    c = sCard('แพ็กเกจที่ต้องตามต่อ', 'ณ ตอนนี้');
+    var g = mk('div', 'sPk');
+    [[h.last1, 'เหลือ 1 ครั้ง'], [h.expSoon, 'หมดอายุใน 14 วัน'], [h.pending, 'รอชำระ (ไม่มีวันชำระ)'], [h.usedUp, 'ใช้ครบแล้วยังไม่ต่อ']].forEach(function (x) {
+      var d = mk('div'); d.appendChild(mk('b', '', String(x[0].n))); d.appendChild(mk('span', '', x[1])); if (x[0].n) d.appendChild(mk('div', 'muted', sNames(x[0]))); g.appendChild(d);
+    });
+    c.appendChild(g); o.appendChild(c);
+    if (s.convert.length) {
+      c = sCard('Drop-in ที่น่าชวนซื้อแพ็กเกจ', 'มา ≥ 3 ครั้ง');
+      s.convert.forEach(function (x) { var r = mk('div', 'sNm'); r.appendChild(mk('div', '', x.name)); r.appendChild(mk('span', '', x.n + ' ครั้ง' + (x.money ? ' · ' + x.money.toLocaleString() + ' บาท' : ''))); c.appendChild(r); });
+      o.appendChild(c);
+    }
+    if (s.revenue) {
+      var rv = s.revenue; c = sCard('รายได้ในช่วงนี้'); c.className += ' sAdm';
+      var tg = mk('span', 'sTag', 'เห็นเฉพาะ Admin'); c.firstChild.firstChild.appendChild(tg);
+      var rows = [{ n: 'ขายแพ็กเกจ (' + rv.nPackages + ')', v: rv.packages, t: rv.packages.toLocaleString() }];
+      Object.keys(rv.byType).forEach(function (t) { rows.push({ n: '  ' + t, v: rv.byType[t], t: rv.byType[t].toLocaleString() }); });
+      rows.push({ n: 'Drop-in', v: rv.dropin, t: rv.dropin.toLocaleString(), d: true });
+      sBars(c, rows, Math.max(rv.packages, rv.dropin, 1));
+      c.appendChild(mk('div', 'muted', 'แพ็กเกจนับตามวันที่ชำระ · Drop-in นับตามราคาที่ลง Log · แพ็กที่รอชำระไม่รวม' + (rv.noPrice ? ' · มี ' + rv.noPrice + ' แพ็กที่ยังไม่ใส่ราคา' : '')));
+      o.appendChild(c);
+    }
+    el('sTools').style.display = '';
+    el('sFile').innerHTML = '';
+  }
+
+  // ---- export as picture ----
+  function exportPng() {
+    var s = STATS; if (!s) return;
+    var b = el('sPng'); b.disabled = true; b.textContent = 'กำลังสร้างรูป…';
+    var f = (document.fonts && document.fonts.load) ? Promise.all([document.fonts.load('600 28px Prompt'), document.fonts.load('400 24px Prompt')]).catch(function () {}) : Promise.resolve();
+    f.then(function () {
+      var W = 1080, probe = document.createElement('canvas').getContext('2d');
+      var H = drawStatsPng(probe, W, s) + 40;
+      var cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+      drawStatsPng(cv.getContext('2d'), W, s);
+      cv.toBlob(function (blob) {
+        b.disabled = false; b.textContent = 'บันทึกเป็นรูป (PNG)';
+        if (!blob) { el('sMsg').appendChild(mk('div', 'msg err', 'สร้างรูปไม่สำเร็จ')); return; }
+        showImg(blob, 'smashit-summary-' + s.from + '_' + s.to + '.png');
+      }, 'image/png');
+    });
+  }
+  function drawStatsPng(x, W, s) {
+    var P = 56, y = 0, BG = '#0f1521', CARD = '#1b2433', INK = '#e8edf5', MUT = '#8b97ab', ACC = '#34d399', AMB = '#fbbf24', BAD = '#f87171', LINE = '#2b3649';
+    var FF = 'Prompt, system-ui, sans-serif';
+    function ft(w, px) { x.font = w + ' ' + px + 'px ' + FF; }
+    function fit(t, w) { t = String(t); if (x.measureText(t).width <= w) return t; while (t.length > 1 && x.measureText(t + '…').width > w) t = t.slice(0, -1); return t + '…'; }
+    function rr(a, b, w, h, r, c) { x.fillStyle = c; x.beginPath(); if (x.roundRect) x.roundRect(a, b, w, h, r); else x.rect(a, b, w, h); x.fill(); }
+    function T(t, a, b, c, al) { x.fillStyle = c; x.textAlign = al || 'left'; x.fillText(t, a, b); }
+    var Hd = 190;
+    x.fillStyle = BG; x.fillRect(0, 0, W, 99999); // overwritten size on real canvas
+    x.fillStyle = '#14213d'; x.fillRect(0, 0, W, Hd);
+    x.textBaseline = 'alphabetic'; ft('600', 52); T('Smash it · สรุป', P, 86, '#fff');
+    ft('400', 28); T(sD(s.from) + ' – ' + sD(s.to) + (s.cls ? ' · ' + plainCls(s.cls) : ' · ทุกคลาส'), P, 132, '#b6c2d6');
+    ft('400', 22); T('ข้อมูลจากแอปเช็คชื่อ ตั้งแต่ 1 ธ.ค. 2569', P, 168, '#8fa0bb');
+    y = Hd + 34;
+    var kw = (W - 2 * P - 20) / 2, ks = [[s.total, 'เช็คชื่อทั้งหมด (ครั้ง)'], [s.students, 'นักเรียนที่มาเรียน (คน)'],
+      [s.total ? Math.round(s.pkgN / s.total * 100) + '%' : '-', 'Package (Drop-in ' + (s.total ? 100 - Math.round(s.pkgN / s.total * 100) : 0) + '%)'], [s.avg, 'เฉลี่ยคนต่อคลาส (' + s.sessions + ' คลาส)']];
+    ks.forEach(function (k, i) {
+      var a = P + (i % 2) * (kw + 20), b = y + Math.floor(i / 2) * 170;
+      rr(a, b, kw, 150, 22, CARD); ft('600', 56); T(String(k[0]), a + 28, b + 76, INK); ft('400', 24); T(k[1], a + 28, b + 118, MUT);
+    });
+    y += 340 + 20;
+    function title(t, sub) { ft('600', 32); T(t, P, y, INK); if (sub) { ft('400', 22); T(sub, W - P, y, MUT, 'right'); } y += 22; }
+    function bars(list, max, color) {
+      list.forEach(function (r) {
+        ft('400', 26); T(fit(r.n, 340), P, y + 36, INK);
+        rr(P + 360, y + 14, W - 2 * P - 360 - 110, 28, 8, LINE);
+        if (max) rr(P + 360, y + 14, Math.max(8, (W - 2 * P - 360 - 110) * r.v / max), 28, 8, r.d ? AMB : color);
+        ft('600', 26); T(r.t === undefined ? String(r.v) : r.t, W - P, y + 36, INK, 'right'); y += 56;
+      });
+    }
+    if (s.total) {
+      y += 40; title('คนต่อคลาส (เฉลี่ยต่อครั้ง)', 'ในวงเล็บ = จำนวนครั้งที่เปิดคลาส'); y += 14;
+      bars(s.byClass.slice(0, 10).map(function (r) { return { n: plainCls(r.cls), v: r.avg, t: r.avg + ' (' + r.sessions + ')' }; }), Math.max.apply(null, s.byClass.map(function (r) { return r.avg; })), ACC);
+      y += 56; title('จำนวนคนเช็คชื่อรายวัน', sDM(s.trend[0][0]) + ' – ' + sDM(s.trend[s.trend.length - 1][0])); y += 14;
+      var mx = Math.max.apply(null, s.trend.map(function (r) { return r[1]; })) || 1, cw = (W - 2 * P) / s.trend.length, ch = 220;
+      s.trend.forEach(function (r, i) { var h = Math.max(4, ch * r[1] / mx); rr(P + i * cw + 1, y + ch - h, Math.max(2, cw - 3), h, 4, r[1] ? ACC : LINE); });
+      y += ch + 14; ft('400', 22); T(sDM(s.trend[0][0]), P, y + 16, MUT); T('สูงสุด ' + mx + ' คน/วัน', W / 2, y + 16, MUT, 'center'); T(sDM(s.trend[s.trend.length - 1][0]), W - P, y + 16, MUT, 'right'); y += 76;
+      title('ใครมาเรียนบ่อย (Top 10)', 'ครั้ง'); y += 14;
+      bars(s.top.map(function (r) { return { n: r.name + (r.drop ? ' · Drop-in' : ''), v: r.n, d: r.drop }; }), s.top.length ? s.top[0].n : 1, ACC);
+    }
+    y += 56; title('แพ็กเกจที่ต้องตามต่อ', 'ณ ตอนนี้'); y += 14;
+    var h = s.health, hs = [[h.last1.n, 'เหลือ 1 ครั้ง', AMB], [h.expSoon.n, 'หมดอายุใน 14 วัน', AMB], [h.pending.n, 'รอชำระ', BAD], [h.usedUp.n, 'ใช้ครบแล้วยังไม่ต่อ', BAD]];
+    hs.forEach(function (k, i) {
+      var a = P + (i % 2) * (kw + 20), b = y + Math.floor(i / 2) * 130;
+      rr(a, b, kw, 110, 20, CARD); ft('600', 48); T(String(k[0]), a + 26, b + 62, k[2]); ft('400', 24); T(k[1], a + 26, b + 94, MUT);
+    });
+    y += 260;
+    if (s.convert.length) {
+      y += 40; title('Drop-in ที่น่าชวนซื้อแพ็กเกจ', 'มา ≥ 3 ครั้ง'); y += 14;
+      s.convert.slice(0, 6).forEach(function (r) { ft('400', 26); T(fit(r.name, 420), P, y + 34, INK); T(r.n + ' ครั้ง' + (r.money ? ' · ' + r.money.toLocaleString() + ' บาท' : ''), W - P, y + 34, MUT, 'right'); y += 50; });
+    }
+    y += 20; ft('400', 20); T('รูปนี้มีชื่อนักเรียน ส่งภายในทีมเท่านั้น', P, y + 20, MUT); y += 24;
+    return y;
+  }
+  function showImg(blob, name) {
+    var url = URL.createObjectURL(blob), box = mk('div'); box.id = 'sImgBox';
+    var im = mk('img'); im.src = url; im.alt = 'สรุป'; box.appendChild(im);
+    var sh = mk('button', 'btn', 'แชร์ / บันทึกรูป'), cl = mk('button', 'btn sec', 'ปิด');
+    sh.onclick = function () {
+      var file = null; try { file = new File([blob], name, { type: 'image/png' }); } catch (e) {}
+      if (file && navigator.canShare && navigator.canShare({ files: [file] })) {
+        navigator.share({ files: [file], title: 'สรุป Smash it' }).catch(function () {});
+      } else { var a = mk('a'); a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove(); }
+    };
+    cl.onclick = function () { box.remove(); URL.revokeObjectURL(url); };
+    box.appendChild(sh); box.appendChild(cl);
+    box.appendChild(mk('div', 'muted', 'ถ้าปุ่มแชร์ไม่ทำงาน ให้กดค้างที่รูปแล้วเลือกบันทึกรูป')).style.color = '#cbd5e1';
+    document.body.appendChild(box);
+  }
+  function exportCsv() {
+    var s = STATS; if (!s) return; var b = el('sCsv'); b.disabled = true;
+    google.script.run.withSuccessHandler(function (rows) {
+      b.disabled = false;
+      if (s.cls) rows = rows.filter(function (r) { return r.cls === s.cls; });
+      var q = function (v) { v = String(v === undefined || v === null ? '' : v); return /[",\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; };
+      var L = [['วันที่', 'คลาส', 'เวลา', 'ชื่อ', 'ประเภท', 'แพ็กเกจ', 'ครั้งที่', 'ราคา Drop-in'].join(',')];
+      rows.sort(function (a, c) { return a.iso < c.iso ? -1 : a.iso > c.iso ? 1 : a.row - c.row; }).forEach(function (r) {
+        L.push([r.date, plainCls(r.cls), r.time, r.name, r.type, r.pkg, r.count, r.price].map(q).join(','));
+      });
+      var blob = new Blob(['﻿' + L.join('\n')], { type: 'text/csv;charset=utf-8' }), name = 'smashit-checkins-' + s.from + '_' + s.to + '.csv';
+      var url = URL.createObjectURL(blob), a = mk('a', '', '⬇ ดาวน์โหลด ' + name + ' (' + rows.length + ' แถว)'); a.href = url; a.download = name;
+      a.style.cssText = 'display:block;padding:10px 0;color:var(--acc);font-weight:600';
+      var f = el('sFile'); f.innerHTML = ''; f.appendChild(a);
+      var file = null; try { file = new File([blob], name, { type: 'text/csv' }); } catch (e) {}
+      if (file && navigator.canShare && navigator.canShare({ files: [file] })) {
+        var sb = mk('button', 'btn sec', 'แชร์ไฟล์'); sb.onclick = function () { navigator.share({ files: [file], title: name }).catch(function () {}); }; f.appendChild(sb);
+      }
+    }).withFailureHandler(function (e) { b.disabled = false; if (authErr(e)) return; el('sMsg').appendChild(mk('div', 'msg err', e.message)); }).getLogByRange(TOKEN, s.from, s.to);
   }
 
   function num(s) { var n = Number(String(s || '').replace(/[^\d.]/g, '')); return isNaN(n) ? 0 : n; }
@@ -1115,7 +1396,7 @@
     LMODE = mode; DATA = null;
     el('loading').className = 'hidden';
     el('tabsBar').className = 'tabs hidden';
-    ['C', 'A', 'B', 'H', 'U'].forEach(function (x) { el('sec' + x).className = 'hidden'; });
+    ['C', 'A', 'B', 'H', 'S', 'U'].forEach(function (x) { el('sec' + x).className = 'hidden'; });
     el('bulkBar').className = 'hidden';
     el('who').textContent = ''; el('outBtn').className = 'hidden';
     el('profBox').className = 'prof hidden'; el('avBtn').textContent = '🎨'; el('hSub').textContent = 'Class Checklist';
