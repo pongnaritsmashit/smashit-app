@@ -60,6 +60,10 @@
   .tabs button svg { width:25px; height:25px; }
   .tabs button.on { color:var(--acc); font-weight:700; }
   /* v22 dashboard */
+  .wkW { overflow-x:auto; margin:0 -4px; } .wkT { border-collapse:collapse; font-size:12px; min-width:780px; width:100%; } .wkT th, .wkT td { border:1px solid var(--line); padding:5px 6px; vertical-align:top; text-align:left; }
+  .wkT th { background:var(--field); font-weight:600; } .wkT th.rh { position:sticky; left:0; z-index:1; min-width:112px; } .wkT td.e { color:var(--mut); text-align:center; vertical-align:middle; } .wkT td b, .wkT th small { display:block; } .wkT th small { font-weight:400; color:var(--mut); }
+  .wkC { display:inline-block; font-size:12px; padding:2px 8px; margin:2px 4px 2px 0; border-radius:99px; background:var(--acc2); color:var(--acc); } .wkC.d { background:var(--amberbg); color:var(--amber); }
+  .wkDay { font-weight:600; margin:10px 2px 4px; } .wkS { border:1px solid var(--line); border-radius:12px; padding:8px 10px; margin-bottom:6px; background:var(--field); } .wkS .h { display:flex; justify-content:space-between; gap:8px; font-size:13px; margin-bottom:4px; } .wkS .h span { color:var(--mut); white-space:nowrap; }
   .sChips { display:flex; gap:6px; flex-wrap:wrap; margin:2px 0 10px; }
   .sChips button { border:1px solid var(--line); background:var(--field); color:var(--ink); border-radius:99px; padding:6px 12px; font:inherit; font-size:13px; cursor:pointer; }
   .sChips button.on { background:var(--acc); color:#fff; border-color:var(--acc); font-weight:600; }
@@ -108,7 +112,7 @@
   .sep { border-top:1px solid var(--line); margin:14px 0 4px; }
   .btns { display:flex; gap:8px; margin-top:10px; } .btns .btn { margin-top:0; font-size:15px; padding:12px 8px; }
   .hidden { display:none; }
-  #outBtn.hidden, .tabs.hidden, .badge.hidden { display:none; }
+  #outBtn.hidden, .tabs.hidden, .badge.hidden, #sWkPng.hidden { display:none; }
   textarea.lineTxt { min-height:150px; font-size:14px; line-height:1.5; font-family:inherit; }
   input.ck { width:20px; height:20px; padding:0; margin:0 8px 0 0; vertical-align:middle; flex:none; accent-color:var(--acc); }
   .gHead { display:flex; align-items:center; }
@@ -264,7 +268,7 @@
     <div class="pageTitle">สรุป</div>
     <div class="card">
       <div class="sChips" id="sChips">
-        <button data-r="month" class="on">เดือนนี้</button><button data-r="7">7 วันล่าสุด</button><button data-r="prev">เดือนก่อน</button><button data-r="custom">เลือกช่วง</button>
+        <button data-r="month" class="on">เดือนนี้</button><button data-r="7">7 วันล่าสุด</button><button data-r="lastwk">สัปดาห์ที่แล้ว</button><button data-r="prev">เดือนก่อน</button><button data-r="custom">เลือกช่วง</button>
       </div>
       <div id="sCustom" class="hidden">
         <div style="display:flex;gap:8px;margin-bottom:8px">
@@ -277,6 +281,7 @@
     <div id="sMsg"></div>
     <div id="sOut"></div>
     <div class="card" id="sTools" style="display:none">
+      <button class="btn hidden" id="sWkPng" style="margin-bottom:8px">บันทึกตารางวัน × คลาส (PNG)</button>
       <button class="btn" id="sPng">บันทึกเป็นรูป (PNG)</button>
       <button class="btn sec" id="sCsv" style="margin-top:8px">ดาวน์โหลดรายการเช็คชื่อ (CSV)</button>
       <div id="sFile" style="margin-top:8px"></div>
@@ -385,6 +390,7 @@
     var t = sDate(DATA.today), a, b;
     if (k === 'month') { a = new Date(t.getFullYear(), t.getMonth(), 1, 12); b = t; }
     else if (k === '7') { a = new Date(t); a.setDate(a.getDate() - 6); b = t; }
+    else if (k === 'lastwk') { var dw = (t.getDay() + 6) % 7; a = new Date(t); a.setDate(a.getDate() - dw - 7); b = new Date(a); b.setDate(b.getDate() + 6); }
     else if (k === 'prev') { a = new Date(t.getFullYear(), t.getMonth() - 1, 1, 12); b = new Date(t.getFullYear(), t.getMonth(), 0, 12); }
     else return [el('sFrom').value, el('sTo').value];
     return [sIso(a), sIso(b)];
@@ -404,7 +410,7 @@
     });
     el('sFrom').onchange = el('sTo').onchange = function () { if (sKey === 'custom') loadStats(); };
     el('sCls').onchange = loadStats;
-    el('sPng').onclick = exportPng; el('sCsv').onclick = exportCsv;
+    el('sPng').onclick = exportPng; el('sWkPng').onclick = exportWeekPng; el('sCsv').onclick = exportCsv;
   }
   function loadStats() {
     if (!DATA) return;
@@ -442,6 +448,7 @@
       var d = mk('div'); d.appendChild(mk('b', '', String(x[0]))); d.appendChild(mk('span', '', x[1])); k.appendChild(d);
     });
     o.appendChild(k);
+    if (sKey === 'lastwk' && s.total > 0) { var wkb = mk('div'); wkb.id = 'sWeek'; o.appendChild(wkb); loadWeek(s); }
     if (s.total === 0) o.appendChild(mk('div', 'card muted', 'ไม่มีการเช็คชื่อในช่วงนี้'));
     else {
       var c = sCard('คนต่อคลาส (เฉลี่ยต่อครั้ง)', s.cls ? '' : 'เรียงมากไปน้อย');
@@ -497,8 +504,128 @@
       c.appendChild(mk('div', 'muted', 'แพ็กเกจนับตามวันที่ชำระ · Drop-in นับตามราคาที่ลง Log · แพ็กที่รอชำระไม่รวม' + (rv.noPrice ? ' · มี ' + rv.noPrice + ' แพ็กที่ยังไม่ใส่ราคา' : '')));
       o.appendChild(c);
     }
+    el('sWkPng').className = (sKey === 'lastwk' && s.total > 0) ? 'btn' : 'btn hidden';
     el('sTools').style.display = '';
     el('sFile').innerHTML = '';
+  }
+
+  // ---- v23: weekly day x class view ----
+  var WK = null, WKMODE = 'card', WKDAYS = ['อาทิตย์', 'จันทร์', 'อังคาร', 'พุธ', 'พฤหัส', 'ศุกร์', 'เสาร์'];
+  function wkBuild(rows, from, to) {
+    var days = [], d = sDate(from), end = sDate(to), slots = {};
+    while (d <= end && days.length < 7) { days.push(sIso(d)); d.setDate(d.getDate() + 1); }
+    rows.forEach(function (r) {
+      var k = (parseInt(r.time, 10) || 0) + '|' + plainCls(r.cls) + '|' + r.time;
+      var sl = slots[k] || (slots[k] = { cls: plainCls(r.cls), time: r.time, h: parseInt(r.time, 10) || 0, by: {} });
+      (sl.by[r.iso] = sl.by[r.iso] || []).push(r);
+    });
+    var list = Object.keys(slots).map(function (k) { return slots[k]; }).sort(function (a, b) { return a.h - b.h || (a.cls < b.cls ? -1 : a.cls > b.cls ? 1 : 0); });
+    return { days: days, slots: list, from: from, to: to };
+  }
+  function wkNames(rs) {
+    var m = {}, out = [];
+    rs.slice().sort(function (a, b) { return a.row - b.row; }).forEach(function (r) {
+      var k = r.name + '|' + r.type;
+      if (m[k]) m[k].c++; else { m[k] = { n: r.name, drop: r.type === 'Drop-in', c: 1 }; out.push(m[k]); }
+    });
+    return out;
+  }
+  function wkChip(n) { return mk('span', 'wkC' + (n.drop ? ' d' : ''), n.n + (n.c > 1 ? ' ×' + n.c : '')); }
+  function loadWeek(s) {
+    google.script.run.withSuccessHandler(function (rows) {
+      if (STATS !== s || !el('sWeek')) return;
+      if (s.cls) rows = rows.filter(function (r) { return r.cls === s.cls; });
+      WK = wkBuild(rows, s.from, s.to); renderWeek();
+    }).withFailureHandler(function (e) { if (authErr(e) || !el('sWeek')) return; el('sWeek').appendChild(mk('div', 'msg err', e.message)); }).getLogByRange(TOKEN, s.from, s.to);
+  }
+  function renderWeek() {
+    var box = el('sWeek'); if (!box || !WK) return; box.innerHTML = '';
+    var c = sCard('ใครลงคลาสบ้าง (วัน × คลาส)', sDM(WK.from) + ' – ' + sDM(WK.to));
+    var tg = mk('div', 'sChips');
+    [['card', 'การ์ด'], ['table', 'ตาราง']].forEach(function (m) {
+      var b = mk('button', WKMODE === m[0] ? 'on' : '', m[1]); b.onclick = function () { WKMODE = m[0]; renderWeek(); }; tg.appendChild(b);
+    });
+    c.appendChild(tg);
+    if (WKMODE === 'card') {
+      WK.days.forEach(function (d) {
+        var ss = WK.slots.filter(function (sl) { return sl.by[d]; }); if (!ss.length) return;
+        var tot = 0; ss.forEach(function (sl) { tot += sl.by[d].length; });
+        c.appendChild(mk('div', 'wkDay', SDAY[sDate(d).getDay()] + ' ' + sDM(d) + ' · ' + tot + ' ครั้ง'));
+        ss.forEach(function (sl) {
+          var rs = sl.by[d], w = mk('div', 'wkS'), h = mk('div', 'h'); h.appendChild(mk('b', '', sl.cls)); h.appendChild(mk('span', '', sl.time + ' · ' + rs.length + ' คน')); w.appendChild(h);
+          wkNames(rs).forEach(function (n) { w.appendChild(wkChip(n)); }); c.appendChild(w);
+        });
+      });
+    } else {
+      var wr = mk('div', 'wkW'), tb = mk('table', 'wkT'), r0 = mk('tr'); r0.appendChild(mk('th', 'rh', 'คลาส / เวลา'));
+      WK.days.forEach(function (d) { var th = mk('th', '', WKDAYS[sDate(d).getDay()]); th.appendChild(mk('small', '', sDM(d))); r0.appendChild(th); }); tb.appendChild(r0);
+      WK.slots.forEach(function (sl) {
+        var r = mk('tr'), th = mk('th', 'rh', sl.cls); th.appendChild(mk('small', '', sl.time)); r.appendChild(th);
+        WK.days.forEach(function (d) {
+          var rs = sl.by[d], td = mk('td');
+          if (!rs) { td.className = 'e'; td.textContent = '–'; } else { td.appendChild(mk('b', '', rs.length + ' คน')); wkNames(rs).forEach(function (n) { td.appendChild(wkChip(n)); }); }
+          r.appendChild(td);
+        }); tb.appendChild(r);
+      });
+      var rt = mk('tr'); rt.appendChild(mk('th', 'rh', 'รวมต่อวัน'));
+      WK.days.forEach(function (d) { var n = 0; WK.slots.forEach(function (sl) { if (sl.by[d]) n += sl.by[d].length; }); var td = mk('th', '', String(n)); td.style.textAlign = 'center'; rt.appendChild(td); });
+      tb.appendChild(rt); wr.appendChild(tb); c.appendChild(wr);
+    }
+    c.appendChild(mk('div', 'muted', 'เขียว = Package · เหลือง = Drop-in · ×2 = ใช้ 2 ครั้งในคลาสเดียว')).style.marginTop = '8px';
+    box.appendChild(c);
+  }
+  function drawWeekPng(x, W, H, g, s) {
+    var P = 24, LW = 270, FF = 'Prompt, system-ui, sans-serif', NAVY = '#14213d', INK = '#17201b', MUT = '#6b746f', LINE = '#d9dfdc', PK = '#1f5a3a', DR = '#8a5a00';
+    var CW = (W - 2 * P - LW) / g.days.length, y = 0;
+    function ft(w, px) { x.font = w + ' ' + px + 'px ' + FF; }
+    function T(t, px, w, col, X, Y, al) { ft(w, px); x.fillStyle = col; x.textAlign = al || 'left'; x.textBaseline = 'alphabetic'; x.fillText(t, X, Y); }
+    function fit(t, px, w, max) { ft(w, px); if (x.measureText(t).width <= max) return t; while (t.length > 1 && x.measureText(t + '…').width > max) t = t.slice(0, -1); return t + '…'; }
+    function box(X, Y, w, h, fill) { if (fill) { x.fillStyle = fill; x.fillRect(X, Y, w, h); } x.strokeStyle = LINE; x.lineWidth = 1; x.strokeRect(X + .5, Y + .5, w, h); }
+    if (H) { x.fillStyle = '#fff'; x.fillRect(0, 0, W, H); }
+    x.fillStyle = NAVY; x.fillRect(0, 0, W, 104);
+    T('Smash it · สรุปรายสัปดาห์ (วัน × คลาส)', 30, '600', '#fff', P, 46);
+    T(sD(g.from) + ' – ' + sD(g.to) + ' · ' + s.total + ' ครั้ง · ' + s.students + ' คน · ' + s.sessions + ' คลาส' + (s.cls ? ' · ' + plainCls(s.cls) : ''), 16, '400', '#cbd5e1', P, 80);
+    y = 104;
+    box(P, y, LW, 50, '#eef1ef'); T('คลาส / เวลา', 14, '600', INK, P + 10, y + 31);
+    g.days.forEach(function (d, i) {
+      var X = P + LW + i * CW; box(X, y, CW, 50, '#eef1ef');
+      T(WKDAYS[sDate(d).getDay()], 15, '600', INK, X + CW / 2, y + 22, 'center'); T(sDM(d), 12, '400', MUT, X + CW / 2, y + 41, 'center');
+    });
+    y += 50;
+    g.slots.forEach(function (sl) {
+      var cells = g.days.map(function (d) { return sl.by[d] ? wkNames(sl.by[d]) : null; }), rh = 56;
+      cells.forEach(function (c) { if (c) rh = Math.max(rh, 38 + 22 * c.length + 8); });
+      box(P, y, LW, rh, '#f6f8f7'); T(fit(sl.cls, 15, '600', LW - 20), 15, '600', INK, P + 10, y + 26); T(sl.time, 13, '400', MUT, P + 10, y + 46);
+      g.days.forEach(function (d, i) {
+        var X = P + LW + i * CW, c = cells[i]; box(X, y, CW, rh);
+        if (!c) { T('–', 14, '400', '#bbb', X + CW / 2, y + rh / 2 + 5, 'center'); return; }
+        T(sl.by[d].length + ' คน', 14, '600', NAVY, X + 8, y + 24);
+        c.forEach(function (n, j) { var t = n.n + (n.c > 1 ? ' ×' + n.c : ''); T(fit(t, 14, '400', CW - 16), 14, '400', n.drop ? DR : PK, X + 8, y + 46 + 22 * j); });
+      });
+      y += rh;
+    });
+    box(P, y, LW, 44, '#eef1ef'); T('รวมต่อวัน (ครั้ง)', 14, '600', INK, P + 10, y + 28);
+    g.days.forEach(function (d, i) {
+      var X = P + LW + i * CW, n = 0; g.slots.forEach(function (sl) { if (sl.by[d]) n += sl.by[d].length; });
+      box(X, y, CW, 44, '#eef1ef'); T(String(n), 15, '600', INK, X + CW / 2, y + 28, 'center');
+    });
+    y += 44;
+    T('ตัวเขียว = Package · ตัวน้ำตาล = Drop-in · ×2 = ใช้ 2 ครั้งในคลาสเดียว · ไฟล์นี้มีชื่อนักเรียน ส่งภายในทีมเท่านั้น', 13, '400', MUT, P, y + 28);
+    return y + 48;
+  }
+  function exportWeekPng() {
+    var s = STATS; if (!s || !WK) return;
+    var b = el('sWkPng'); b.disabled = true; b.textContent = 'กำลังสร้างรูป…';
+    var f = (document.fonts && document.fonts.load) ? Promise.all([document.fonts.load('600 28px Prompt'), document.fonts.load('400 24px Prompt')]).catch(function () {}) : Promise.resolve();
+    f.then(function () {
+      var W = 1500, H = drawWeekPng(document.createElement('canvas').getContext('2d'), W, 0, WK, s);
+      var cv = document.createElement('canvas'); cv.width = W; cv.height = H; drawWeekPng(cv.getContext('2d'), W, H, WK, s);
+      cv.toBlob(function (blob) {
+        b.disabled = false; b.textContent = 'บันทึกตารางวัน × คลาส (PNG)';
+        if (!blob) { el('sMsg').appendChild(mk('div', 'msg err', 'สร้างรูปไม่สำเร็จ')); return; }
+        showImg(blob, 'smashit-week-' + s.from + '_' + s.to + '.png');
+      }, 'image/png');
+    });
   }
 
   // ---- export as picture ----
