@@ -308,6 +308,7 @@
   <section id="secU" class="hidden">
     <div class="pageTitle">ผู้ใช้และ PIN</div>
     <div id="uMsg"></div>
+    <div class="card muted hidden" id="uDeny">ส่วนนี้สำหรับ Admin เท่านั้น (ดูได้อย่างเดียว ไม่มีอะไรให้แก้ไขสำหรับบัญชีนี้)</div>
     <div class="card" id="ovBox"></div>
     <div class="card hidden" id="regPend" style="border:2px solid var(--amber)"></div>
     <div class="card" id="devPend" style="border:2px solid var(--amber)"></div>
@@ -1572,6 +1573,7 @@
     if (mode !== 'closed') setTimeout(function () { el(mode === 'setup' ? 'lName' : 'lPin').focus(); }, 50);
   }
   function startApp() {
+    ['cMsg', 'apMsg', 'hMsg', 'sMsg', 'uMsg'].forEach(function (id) { el(id).innerHTML = ''; });   // v32: no stale error from a previous user/session
     el('secL').className = 'hidden';
     el('tabsBar').className = 'tabs';
     var nm = String(ME.name || '?');
@@ -1761,11 +1763,20 @@
     };
     b.appendChild(c); b.appendChild(n); b.appendChild(s); b.appendChild(sv);
   }
+  function usersAccess() {   // v31: non-owner sees a calm notice, never the forms or server errors
+    var ow = isOwner(), kids = el('secU').children;
+    for (var i = 0; i < kids.length; i++) { var k = kids[i]; if (k.id === 'uDeny') k.className = ow ? 'card muted hidden' : 'card muted'; else if (k.className !== 'pageTitle') k.style.display = ow ? '' : 'none'; }
+    return ow;
+  }
   function loadUsers() {
+    if (!usersAccess()) return;
+    uMsg('', '');
     loadOverview(); loadRegs(); loadBranchesMgr();
     if (!el('uBranch').options.length) fillBrOpts(el('uBranch'), true, ME.br);
     google.script.run.withSuccessHandler(renderUsers).withFailureHandler(function (e) {
-      if (authErr(e)) return; uMsg('err', e.message);
+      if (authErr(e)) return;
+      if (/เฉพาะ/.test(e.message)) { ME.owner = false; el('tabU').className = 'hidden'; usersAccess(); return; }
+      uMsg('err', e.message);
     }).listUsers(TOKEN);
     loadDevices();
   }
