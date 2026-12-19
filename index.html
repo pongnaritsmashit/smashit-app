@@ -152,6 +152,7 @@
 <div id="menuSheet" class="hidden">
   <div class="grab"></div>
   <div class="prof hidden" id="profBox"><span class="avBig" id="avBig"></span><div><div class="pname" id="who"></div><div class="muted" id="whoRole"></div></div></div>
+  <div id="brBox" class="hidden"><label>สาขา (เจ้าของสลับดูได้ทุกสาขา)</label><select id="brSel" onchange="switchBranch(this.value)"></select></div>
   <label>ธีมสี</label>
   <div id="themeBar">
     <button data-t="grass" style="background:#1f7a4d" onclick="setTheme('grass')">Grass</button>
@@ -167,7 +168,7 @@
 
   <!-- LOGIN (PIN) -->
   <section id="secL" class="hidden">
-    <div class="card" style="max-width:380px;margin:30px auto">
+    <div class="card" id="loginCard" style="max-width:380px;margin:30px auto">
       <h3 id="lTitle" style="margin-top:0">เข้าสู่ระบบ</h3>
       <div id="lSetup" class="hidden">
         <div class="muted">ตั้ง Admin คนแรก (ทำครั้งเดียว)</div>
@@ -178,6 +179,19 @@
       <div id="lPin2Box" class="hidden"><label>ยืนยัน PIN</label><input id="lPin2" type="password" inputmode="numeric" autocomplete="off" maxlength="8"></div>
       <div id="lMsg" style="margin-top:10px"></div>
       <button class="btn" id="lBtn" onclick="doLogin()">เข้าสู่ระบบ</button>
+      <button class="btn sec hidden" id="lRegBtn" style="margin-top:8px" onclick="showRegister()">ลงทะเบียนผู้ใช้ใหม่ (หัวหน้าสาขา / ทีมงาน)</button>
+    </div>
+    <div class="card hidden" id="regCard" style="max-width:380px;margin:30px auto">
+      <h3 style="margin-top:0">ลงทะเบียน</h3>
+      <div class="muted">กรอกแล้วรอเจ้าของ (Hommy) อนุมัติ จึงจะเข้าได้ และเข้าได้เฉพาะสาขาที่เลือก</div>
+      <label>ชื่อ (ชื่อเล่นก็ได้ ไม่ซ้ำกับคนอื่น)</label><input id="rName" autocomplete="off" maxlength="60">
+      <label>สาขา</label><select id="rBr"></select>
+      <label>ตำแหน่ง</label><select id="rRole"><option value="coach">Coach / ทีมงาน</option><option value="admin">หัวหน้าสาขา / Admin</option></select>
+      <label>ตั้ง PIN (ตัวเลข 6–8 หลัก)</label><input id="rPin" type="password" inputmode="numeric" autocomplete="off" maxlength="8">
+      <label>ยืนยัน PIN</label><input id="rPin2" type="password" inputmode="numeric" autocomplete="off" maxlength="8">
+      <div id="rMsg" style="margin-top:10px"></div>
+      <button class="btn" id="rBtn" onclick="doRegister()">ส่งคำขอลงทะเบียน</button>
+      <button class="btn sec" style="margin-top:8px" onclick="hideRegister()">กลับไปหน้าเข้าสู่ระบบ</button>
     </div>
   </section>
 
@@ -268,8 +282,9 @@
     <div class="pageTitle">สรุป</div>
     <div class="card">
       <div class="sChips" id="sChips">
-        <button data-r="month" class="on">เดือนนี้</button><button data-r="7">7 วันล่าสุด</button><button data-r="lastwk">สัปดาห์ที่แล้ว</button><button data-r="prev">เดือนก่อน</button><button data-r="custom">เลือกช่วง</button>
+        <button data-r="month" class="on">เดือนนี้</button><button data-r="7">7 วันล่าสุด</button><button data-r="lastwk">สัปดาห์ที่แล้ว</button><button data-r="prev">เดือนก่อน</button><button data-r="pickm">เลือกเดือน</button><button data-r="custom">เลือกช่วง</button>
       </div>
+      <div id="sMonth" class="hidden"><label>เดือน</label><input type="month" id="sMon"></div>
       <div id="sCustom" class="hidden">
         <div style="display:flex;gap:8px;margin-bottom:8px">
           <div style="flex:1"><label>ตั้งแต่</label><input type="date" id="sFrom"></div><div style="flex:1"><label>ถึง</label><input type="date" id="sTo"></div>
@@ -292,6 +307,8 @@
   <section id="secU" class="hidden">
     <div class="pageTitle">ผู้ใช้และ PIN</div>
     <div id="uMsg"></div>
+    <div class="card" id="ovBox"></div>
+    <div class="card hidden" id="regPend" style="border:2px solid var(--amber)"></div>
     <div class="card" id="devPend" style="border:2px solid var(--amber)"></div>
     <div class="card"><div class="list" id="uList" style="margin-top:0"></div></div>
     <div class="card" id="devBox"></div>
@@ -300,13 +317,15 @@
       <input type="hidden" id="uId">
       <label>ชื่อ</label><input id="uName" autocomplete="off">
       <label>สิทธิ์</label>
-      <select id="uRole"><option value="coach">Coach</option><option value="admin">Admin</option></select>
+      <select id="uRole" onchange="uRoleChg()"><option value="coach">Coach</option><option value="admin">Admin</option></select>
+      <label>สาขา</label><select id="uBranch"></select>
       <label>PIN (ตัวเลข 6–8 หลัก)</label>
       <input id="uPin" type="password" inputmode="numeric" autocomplete="off" maxlength="8">
       <div class="muted" id="uPinHint"></div>
       <div class="btns"><button class="btn" id="uSave" onclick="saveUserForm()">บันทึก</button><button class="btn sec" onclick="resetUserForm()">ล้างฟอร์ม</button></div>
     </div>
-    <div class="card muted">Admin: ทำได้ทุกอย่าง และตั้ง PIN ให้คนอื่น<br>Coach: เช็คชื่อ ดูยอด คัดลอกข้อความ LINE · แก้ประวัติได้เฉพาะของวันนี้ · ลบไม่ได้<br>เข้าใช้ได้เฉพาะเครื่องที่ Admin อนุมัติ: คนใหม่/เครื่องใหม่ใส่ PIN แล้วจะขึ้นรออนุมัติด้านบน</div>
+    <div class="card" id="brMgr"></div>
+    <div class="card muted">Admin ทุกสาขา = เจ้าของ เห็นและสลับดูได้ทุกสาขา · Admin/Coach ที่ระบุสาขา = เข้าได้เฉพาะสาขานั้น (ไม่เห็นแท็บผู้ใช้)<br>Admin: ทำได้ทุกอย่าง และตั้ง PIN ให้คนอื่น<br>Coach: เช็คชื่อ ดูยอด คัดลอกข้อความ LINE · แก้ประวัติได้เฉพาะของวันนี้ · ลบไม่ได้<br>เข้าใช้ได้เฉพาะเครื่องที่ Admin อนุมัติ: คนใหม่/เครื่องใหม่ใส่ PIN แล้วจะขึ้นรออนุมัติด้านบน</div>
   </section>
 </main>
 <nav class="tabs hidden" id="tabsBar">
@@ -357,7 +376,7 @@
   var TAB_TITLE = { C: 'เช็คชื่อ', A: 'แจ้งเตือนแพ็กเกจ', B: 'ยอดคงเหลือ', H: 'ประวัติการเช็คชื่อ', S: 'สรุป', U: 'ผู้ใช้และ PIN' };
   function setSub(t) {
     var d = new Date(), th = ['อา.', 'จ.', 'อ.', 'พ.', 'พฤ.', 'ศ.', 'ส.'], m = ['ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.', 'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.'];
-    el('hSub').textContent = (TAB_TITLE[t] || '') + ' · ' + th[d.getDay()] + ' ' + d.getDate() + ' ' + m[d.getMonth()] + ' ' + (d.getFullYear() + 543);
+    el('hSub').textContent = (ME && ME.brName ? ME.brName + ' · ' : '') + (TAB_TITLE[t] || '') + ' · ' + th[d.getDay()] + ' ' + d.getDate() + ' ' + m[d.getMonth()] + ' ' + (d.getFullYear() + 543);
   }
   (function () { var t = 'grass'; try { t = localStorage.getItem('smashitTheme') || 'grass'; } catch (e) {} setTheme(t); })();
   function mk(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
@@ -366,7 +385,7 @@
 
   function showTab(t) {
     ['C', 'A', 'B', 'H', 'S', 'U'].forEach(function (x) {
-      el('tab' + x).className = (t === x ? 'on' : '') + (x === 'U' && !isAdmin() ? ' hidden' : '');
+      el('tab' + x).className = (t === x ? 'on' : '') + (x === 'U' && !isOwner() ? ' hidden' : '');
       el('sec' + x).className = t === x ? '' : 'hidden';
     });
     el('secL').className = 'hidden';
@@ -391,6 +410,7 @@
     if (k === 'month') { a = new Date(t.getFullYear(), t.getMonth(), 1, 12); b = t; }
     else if (k === '7') { a = new Date(t); a.setDate(a.getDate() - 6); b = t; }
     else if (k === 'lastwk') { var dw = (t.getDay() + 6) % 7; a = new Date(t); a.setDate(a.getDate() - dw - 7); b = new Date(a); b.setDate(b.getDate() + 6); }
+    else if (k === 'pickm') { var mv = (el('sMon').value || DATA.today.slice(0, 7)).split('-'); if (mv.length !== 2) return ['', '']; a = new Date(+mv[0], +mv[1] - 1, 1, 12); b = new Date(+mv[0], +mv[1], 0, 12); }
     else if (k === 'prev') { a = new Date(t.getFullYear(), t.getMonth() - 1, 1, 12); b = new Date(t.getFullYear(), t.getMonth(), 0, 12); }
     else return [el('sFrom').value, el('sTo').value];
     return [sIso(a), sIso(b)];
@@ -404,11 +424,14 @@
         sKey = b.getAttribute('data-r');
         [].forEach.call(el('sChips').children, function (x) { x.className = x === b ? 'on' : ''; });
         el('sCustom').className = sKey === 'custom' ? '' : 'hidden';
+        el('sMonth').className = sKey === 'pickm' ? '' : 'hidden';
+        if (sKey === 'pickm' && !el('sMon').value) el('sMon').value = DATA.today.slice(0, 7);
         if (sKey === 'custom' && !el('sFrom').value) { el('sFrom').value = sRangeFor('month')[0]; el('sTo').value = DATA.today; }
         loadStats();
       };
     });
     el('sFrom').onchange = el('sTo').onchange = function () { if (sKey === 'custom') loadStats(); };
+    el('sMon').onchange = function () { if (sKey === 'pickm') loadStats(); };
     el('sCls').onchange = loadStats;
     el('sPng').onclick = exportPng; el('sWkPng').onclick = exportWeekPng; el('sCsv').onclick = exportCsv;
   }
@@ -417,7 +440,7 @@
     sInitUi();
     var r = sRangeFor(sKey);
     if (!r[0] || !r[1]) { el('sOut').innerHTML = ''; el('sTools').style.display = 'none'; return; }
-    el('sRange').textContent = sD(r[0] <= r[1] ? r[0] : r[1]) + ' – ' + sD(r[0] <= r[1] ? r[1] : r[0]) + ' · นับจากข้อมูลใน Log ตั้งแต่ 1 ธ.ค. 2569';
+    el('sRange').textContent = sD(r[0] <= r[1] ? r[0] : r[1]) + ' – ' + sD(r[0] <= r[1] ? r[1] : r[0]) + (ME && ME.br === 'CRY' ? ' · นับจากข้อมูลใน Log ตั้งแต่ 1 ธ.ค. 2569' : ' · นับจากข้อมูลใน Log ของสาขานี้');
     el('sMsg').innerHTML = ''; el('sOut').innerHTML = ''; el('sOut').appendChild(mk('div', 'muted', 'กำลังโหลด…'));
     var my = ++sSeq;
     google.script.run.withSuccessHandler(function (s) { if (my !== sSeq) return; STATS = s; renderStats(s); })
@@ -975,6 +998,9 @@
 
   function timeOpts(sel, cur) {
     var list = (DATA.timeOptions && DATA.timeOptions.length) ? DATA.timeOptions.slice() : DATA.times.slice();
+    if (!(DATA.timeOptions && DATA.timeOptions.length)) {   // branch without a fixed time list: used times + hourly slots
+      for (var h = 7; h <= 21; h++) { var sl = h + ':00-' + (h + 1) + ':00'; if (list.indexOf(sl) < 0) list.push(sl); }
+    }
     if (cur && list.indexOf(cur) < 0) list.push(cur);
     sel.innerHTML = '';
     sel.appendChild(mk('option', '', '— เลือกเวลา —')).value = '';
@@ -1003,6 +1029,7 @@
   // classes scheduled on this date: [{cls: name in Classes tab, time}]
   function schedFor(iso) {
     var day = dayOf(iso), out = [];
+    if (!ME || ME.br !== 'CRY') return out;   // weekly lock is Crystal's schedule; other branches choose class/time freely
     (SCHED[day] || []).forEach(function (x) {
       var c = (DATA.classes || []).filter(function (n) { return clsKey(n) === x[0]; })[0];
       if (c) out.push({ cls: c, time: x[1] });
@@ -1502,6 +1529,8 @@
   var TOKEN = '', ME = null, LMODE = 'login';
   try { TOKEN = localStorage.getItem('smashitToken') || ''; } catch (e) {}
   function isAdmin() { return !!(ME && ME.role === 'admin'); }
+  function isOwner() { return !!(ME && ME.owner); }
+  function brName(c) { if (c === '*') return 'ทุกสาขา'; var l = (ME && ME.branches) || []; for (var i = 0; i < l.length; i++) if (l[i].code === c) return l[i].name; return c; }
   function canEdit(x) { return isAdmin() || (DATA && x.iso === DATA.today); }
   function devId() {
     var d = '';
@@ -1528,6 +1557,8 @@
     el('who').textContent = ''; el('outBtn').className = 'hidden';
     el('profBox').className = 'prof hidden'; el('avBtn').textContent = '🎨'; el('hSub').textContent = 'Class Checklist';
     el('secL').className = '';
+    el('loginCard').className = 'card'; el('regCard').className = 'card hidden';
+    el('lRegBtn').className = mode === 'login' ? 'btn sec' : 'btn sec hidden';
     el('lTitle').textContent = mode === 'setup' ? 'ตั้งค่าครั้งแรก' : 'เข้าสู่ระบบ';
     el('lSetup').className = mode === 'setup' ? '' : 'hidden';
     el('lPin2Box').className = mode === 'setup' ? '' : 'hidden';
@@ -1542,12 +1573,13 @@
     el('secL').className = 'hidden';
     el('tabsBar').className = 'tabs';
     var nm = String(ME.name || '?');
-    el('who').textContent = nm; el('whoRole').textContent = isAdmin() ? 'Admin' : 'Coach';
+    el('who').textContent = nm; el('whoRole').textContent = (isOwner() ? 'เจ้าของ / Admin' : isAdmin() ? 'Admin' : 'Coach') + ' · ' + (ME.brName || '');
     el('avBig').textContent = nm.charAt(0).toUpperCase(); el('avBtn').textContent = nm.charAt(0).toUpperCase();
     el('profBox').className = 'prof';
     el('outBtn').className = 'btn sec out';
     setSub('C');
-    el('tabU').className = isAdmin() ? '' : 'hidden';
+    el('tabU').className = isOwner() ? '' : 'hidden';
+    fillBrSel();
     loadData();
   }
   function doLogin() {
@@ -1568,6 +1600,43 @@
       }).login(pin, devId(), devLabel());
     }
   }
+  function fillBrSel() {
+    var bx = el('brBox'); if (!isOwner()) { bx.className = 'hidden'; return; }
+    var sel = el('brSel'); sel.innerHTML = '';
+    (ME.branches || []).forEach(function (b) { var o = mk('option', '', b.name); o.value = b.code; if (b.code === ME.br) o.selected = true; sel.appendChild(o); });
+    bx.className = '';
+  }
+  function switchBranch(code) {
+    if (!code || code === ME.br) return;
+    el('brSel').disabled = true;
+    google.script.run.withSuccessHandler(function () { location.reload(); })
+      .withFailureHandler(function (e) { el('brSel').disabled = false; if (authErr(e)) return; alert(e.message); }).setBranch(TOKEN, code);
+  }
+  function showRegister() {
+    el('loginCard').className = 'card hidden'; el('regCard').className = 'card';
+    el('rMsg').innerHTML = '';
+    var sel = el('rBr'); sel.innerHTML = '';
+    var o0 = mk('option', '', 'กำลังโหลด…'); o0.value = ''; sel.appendChild(o0);
+    google.script.run.withSuccessHandler(function (l) {
+      sel.innerHTML = ''; var o = mk('option', '', 'เลือกสาขา'); o.value = ''; sel.appendChild(o);
+      l.forEach(function (b) { var x = mk('option', '', b.name); x.value = b.code; sel.appendChild(x); });
+    }).withFailureHandler(function (e) { el('rMsg').appendChild(mk('div', 'msg err', e.message)); }).listBranchesPublic();
+  }
+  function hideRegister() { el('loginCard').className = 'card'; el('regCard').className = 'card hidden'; }
+  function doRegister() {
+    var b = el('rBtn'), name = el('rName').value.trim(), br = el('rBr').value, pin = el('rPin').value.trim();
+    function msg(c, t) { el('rMsg').innerHTML = ''; el('rMsg').appendChild(mk('div', 'msg ' + c, t)); }
+    if (!name) { msg('err', 'กรุณาใส่ชื่อ'); return; }
+    if (!br) { msg('err', 'กรุณาเลือกสาขา'); return; }
+    if (!/^\d{6,8}$/.test(pin)) { msg('err', 'PIN ต้องเป็นตัวเลข 6–8 หลัก'); return; }
+    if (pin !== el('rPin2').value.trim()) { msg('err', 'PIN 2 ช่องไม่ตรงกัน'); return; }
+    b.disabled = true;
+    google.script.run.withSuccessHandler(function () {
+      b.disabled = false; el('rPin').value = ''; el('rPin2').value = '';
+      msg('ok', '✓ ส่งคำขอแล้ว รอเจ้าของ (Hommy) อนุมัติ จากนั้นกลับมาใส่ PIN นี้เพื่อเข้าสาขาของคุณ');
+    }).withFailureHandler(function (e) { b.disabled = false; msg('err', e.message || e); })
+      .register(name, br, el('rRole').value, pin, devId(), devLabel());
+  }
   function doLogout() {
     var t = TOKEN; setToken(''); ME = null;
     google.script.run.logout(t);
@@ -1587,7 +1656,105 @@
 
   // ================= Users (Admin) =================
   function uMsg(cls, text) { el('uMsg').innerHTML = ''; if (text) el('uMsg').appendChild(mk('div', 'msg ' + cls, text)); }
+  var DEV_P = 0, REG_P = 0;
+  function updPending() { var n = DEV_P + REG_P; if (DATA) DATA.pending = n; var ub = el('uBadge'); ub.textContent = n || ''; ub.className = n ? 'badge' : 'badge hidden'; }
+  function fillBrOpts(sel, withAll, val) {
+    sel.innerHTML = '';
+    if (withAll) { var a = mk('option', '', 'ทุกสาขา (เฉพาะ Admin)'); a.value = '*'; sel.appendChild(a); }
+    (ME.branches || []).forEach(function (b) { var o = mk('option', '', b.name); o.value = b.code; sel.appendChild(o); });
+    if (val) sel.value = val;
+  }
+  function uRoleChg() { var b = el('uBranch'); if (el('uRole').value === 'coach' && b.value === '*') b.value = ME.br; }
+  function loadOverview() {
+    var b = el('ovBox'); b.innerHTML = ''; b.appendChild(mk('div', 'muted', 'กำลังโหลดภาพรวมทุกสาขา…'));
+    google.script.run.withSuccessHandler(renderOverview).withFailureHandler(function (e) {
+      if (authErr(e)) return; b.innerHTML = ''; b.appendChild(mk('div', 'msg err', e.message));
+    }).getOverview(TOKEN);
+  }
+  function renderOverview(o) {
+    var b = el('ovBox'); b.innerHTML = '';
+    var h = mk('div', '', 'ภาพรวมทุกสาขา'); h.style.cssText = 'font-weight:700;margin-bottom:4px'; b.appendChild(h);
+    b.appendChild(mk('div', 'muted', 'จำนวนครั้งเช็คชื่อใน Log ของแต่ละสาขา (อ่านอย่างเดียว) · วันนี้ ' + o.today + ' · เดือนนี้ ' + o.month + ' · เดือนก่อน ' + o.prevMonth));
+    var wrap = mk('div'); wrap.style.cssText = 'overflow-x:auto;margin-top:8px';
+    var t = mk('table'); t.style.cssText = 'width:100%;border-collapse:collapse;font-size:13px';
+    var heads = ['สาขา', 'วันนี้', 'สัปดาห์นี้', 'เดือนนี้', 'เดือนก่อน', 'แพ็กใช้ได้', 'รอชำระ', 'หมดอายุ', 'เหลือ ≤1'];
+    var tr = mk('tr'); heads.forEach(function (x, i) { var th = mk('th', '', x); th.style.cssText = 'text-align:' + (i ? 'right' : 'left') + ';padding:6px 4px;border-bottom:1px solid #ccc;white-space:nowrap'; tr.appendChild(th); }); t.appendChild(tr);
+    var tot = { today: 0, week: 0, month: 0, prevMonth: 0, valid: 0, nopay: 0, expired: 0, low: 0 };
+    o.branches.forEach(function (r) {
+      var row = mk('tr');
+      var c0 = mk('td', '', r.name); c0.style.cssText = 'padding:6px 4px;border-bottom:1px solid #eee;white-space:nowrap;font-weight:600;cursor:pointer;text-decoration:underline';
+      c0.onclick = function () { switchBranch(r.code); };
+      row.appendChild(c0);
+      if (r.error) { var ce = mk('td', 'msg err', r.error); ce.colSpan = 8; row.appendChild(ce); }
+      else ['today', 'week', 'month', 'prevMonth', 'valid', 'nopay', 'expired', 'low'].forEach(function (k) {
+        tot[k] += r[k]; var td = mk('td', '', String(r[k])); td.style.cssText = 'text-align:right;padding:6px 4px;border-bottom:1px solid #eee'; row.appendChild(td);
+      });
+      t.appendChild(row);
+    });
+    var tt = mk('tr'); var tc = mk('td', '', 'รวม'); tc.style.cssText = 'padding:6px 4px;font-weight:700'; tt.appendChild(tc);
+    ['today', 'week', 'month', 'prevMonth', 'valid', 'nopay', 'expired', 'low'].forEach(function (k) { var td = mk('td', '', String(tot[k])); td.style.cssText = 'text-align:right;padding:6px 4px;font-weight:700'; tt.appendChild(td); });
+    t.appendChild(tt); wrap.appendChild(t); b.appendChild(wrap);
+    b.appendChild(mk('div', 'muted', 'แตะชื่อสาขาเพื่อสลับไปดูสาขานั้น · ยังไม่รวมรายได้ (รอบัญชียืนยันวิธีรับรู้รายได้)')).style.marginTop = '8px';
+  }
+  function loadRegs() {
+    google.script.run.withSuccessHandler(renderRegs).withFailureHandler(function (e) { if (authErr(e)) return; uMsg('err', e.message); }).listRegs(TOKEN);
+  }
+  function renderRegs(list) {
+    var p = el('regPend'); p.innerHTML = ''; REG_P = list.length; updPending();
+    p.className = list.length ? 'card' : 'card hidden';
+    if (!list.length) return;
+    p.appendChild(mk('div', '', '⏳ คำขอลงทะเบียนรออนุมัติ')).style.fontWeight = '700';
+    list.forEach(function (r) {
+      var box = mk('div', 'devRow'); box.style.cssText = 'display:block;padding:8px 0;border-top:1px solid #eee';
+      box.appendChild(mk('div', '', r.name + ' · ' + r.brName + ' · ' + (r.role === 'admin' ? 'หัวหน้าสาขา/Admin' : 'Coach')));
+      box.appendChild(mk('div', 'muted', r.label + ' · ขอเมื่อ ' + r.at));
+      if (r.dup) { box.appendChild(mk('div', 'msg err', 'PIN ซ้ำกับผู้ใช้อื่น อนุมัติไม่ได้ ให้ปฏิเสธและให้เขาลงทะเบียนใหม่ด้วย PIN อื่น')); }
+      var rs = mk('select'), bs = mk('select');
+      [['coach', 'Coach'], ['admin', 'Admin']].forEach(function (x) { var o = mk('option', '', x[1]); o.value = x[0]; rs.appendChild(o); }); rs.value = r.role;
+      fillBrOpts(bs, true, r.branch);
+      var bt = mk('div'); bt.style.cssText = 'display:flex;gap:6px;margin-top:6px;flex-wrap:wrap';
+      rs.style.flex = '1'; bs.style.flex = '1'; bt.appendChild(rs); bt.appendChild(bs);
+      box.appendChild(bt);
+      var ab = mk('button', 'btn', 'อนุมัติ'), rb = mk('button', 'btn sec', 'ไม่อนุมัติ');
+      ab.disabled = !!r.dup; ab.style.marginTop = '6px'; rb.style.marginTop = '6px';
+      function act(a, text) {
+        ab.disabled = true; rb.disabled = true;
+        google.script.run.withSuccessHandler(function (l) { uMsg('ok', text); renderRegs(l); loadUsers(); })
+          .withFailureHandler(function (e) { if (authErr(e)) return; ab.disabled = !!r.dup; rb.disabled = false; uMsg('err', e.message); })
+          .decideReg(TOKEN, r.id, a, { role: rs.value, branch: bs.value });
+      }
+      ab.onclick = function () { act('approve', '✓ อนุมัติ ' + r.name + ' แล้ว ให้เจ้าตัวใส่ PIN เข้าใช้ได้เลย'); };
+      rb.onclick = function () { act('reject', 'ปฏิเสธคำขอของ ' + r.name + ' แล้ว'); };
+      box.appendChild(ab); box.appendChild(rb); p.appendChild(box);
+    });
+  }
+  function loadBranchesMgr() {
+    google.script.run.withSuccessHandler(renderBranchesMgr).withFailureHandler(function (e) { if (authErr(e)) return; uMsg('err', e.message); }).listBranches(TOKEN);
+  }
+  function renderBranchesMgr(list) {
+    var b = el('brMgr'); b.innerHTML = '';
+    b.appendChild(mk('div', '', 'สาขาและไฟล์ Sheet')).style.fontWeight = '700';
+    list.forEach(function (x) {
+      var r = mk('div', 'devRow'), t = mk('div', 't');
+      t.appendChild(mk('div', '', x.name + ' (' + x.code + ')'));
+      var a = mk('a', 's', 'เปิด Sheet'); a.href = 'https://docs.google.com/spreadsheets/d/' + x.sheetId + '/edit'; a.target = '_blank'; a.rel = 'noopener';
+      t.appendChild(a); r.appendChild(t); b.appendChild(r);
+    });
+    b.appendChild(mk('label', '', 'เพิ่ม/แก้สาขา (รหัส A-Z เลข 2-6 ตัว เช่น NEW)'));
+    var c = mk('input'); c.id = 'bCode'; c.placeholder = 'รหัสสาขา'; c.maxLength = 6;
+    var n = mk('input'); n.id = 'bName'; n.placeholder = 'ชื่อสาขา'; n.maxLength = 40; n.style.marginTop = '6px';
+    var s = mk('input'); s.id = 'bSheet'; s.placeholder = 'ลิงก์หรือ ID ของ Google Sheet (ต้องมี tab Log, Packages, Classes)'; s.style.marginTop = '6px';
+    var sv = mk('button', 'btn', 'บันทึกสาขา'); sv.style.marginTop = '8px';
+    sv.onclick = function () {
+      sv.disabled = true;
+      google.script.run.withSuccessHandler(function (l) { uMsg('ok', '✓ บันทึกสาขาแล้ว รีโหลดหน้าเพื่อให้เมนูสาขาอัปเดต'); renderBranchesMgr(l); })
+        .withFailureHandler(function (e) { sv.disabled = false; if (authErr(e)) return; uMsg('err', e.message); }).saveBranch(TOKEN, c.value, n.value, s.value);
+    };
+    b.appendChild(c); b.appendChild(n); b.appendChild(s); b.appendChild(sv);
+  }
   function loadUsers() {
+    loadOverview(); loadRegs(); loadBranchesMgr();
+    if (!el('uBranch').options.length) fillBrOpts(el('uBranch'), true, ME.br);
     google.script.run.withSuccessHandler(renderUsers).withFailureHandler(function (e) {
       if (authErr(e)) return; uMsg('err', e.message);
     }).listUsers(TOKEN);
@@ -1631,7 +1798,7 @@
       });
     });
     p.className = nP ? 'card' : 'card hidden';
-    if (DATA) { DATA.pending = nP; var ub = el('uBadge'); ub.textContent = nP || ''; ub.className = nP ? 'badge' : 'badge hidden'; }
+    DEV_P = nP; updPending();
   }
   function renderUsers(list) {
     var box = el('uList'); box.innerHTML = '';
@@ -1639,7 +1806,7 @@
       var row = mk('div', 'item');
       var t = mk('div', 't'); t.appendChild(mk('div', '', u.name + (ME && u.id === ME.id ? ' (คุณ)' : '')));
       row.appendChild(t);
-      row.appendChild(mk('span', 'pill ' + (u.role === 'admin' ? 'Valid' : 'No'), u.role === 'admin' ? 'Admin' : 'Coach'));
+      row.appendChild(mk('span', 'pill ' + (u.role === 'admin' ? 'Valid' : 'No'), (u.role === 'admin' ? 'Admin' : 'Coach') + ' · ' + brName(u.branch)));
       var e = mk('button', 'pill Valid', 'แก้'); e.style.border = '0';
       e.onclick = function () { fillUserForm(u); };
       row.appendChild(e);
@@ -1658,12 +1825,14 @@
   }
   function fillUserForm(u) {
     el('uId').value = u.id; el('uName').value = u.name; el('uRole').value = u.role; el('uPin').value = '';
+    fillBrOpts(el('uBranch'), true, u.branch);
     el('uTitle').textContent = 'แก้ไข ' + u.name;
     el('uPinHint').textContent = 'เว้นว่าง = ใช้ PIN เดิม · ใส่ใหม่ = รีเซ็ต PIN';
     el('uName').scrollIntoView({ block: 'center' });
   }
   function resetUserForm() {
     el('uId').value = ''; el('uName').value = ''; el('uRole').value = 'coach'; el('uPin').value = '';
+    fillBrOpts(el('uBranch'), true, ME.br);
     el('uTitle').textContent = 'เพิ่มผู้ใช้'; el('uPinHint').textContent = '';
   }
   function saveUserForm() {
@@ -1675,7 +1844,7 @@
       renderUsers(l); resetUserForm();
     }).withFailureHandler(function (e) {
       if (authErr(e)) return; b.disabled = false; uMsg('err', e.message);
-    }).saveUser(TOKEN, { id: el('uId').value, name: name, role: el('uRole').value, pin: el('uPin').value.trim() });
+    }).saveUser(TOKEN, { id: el('uId').value, name: name, role: el('uRole').value, branch: el('uBranch').value, pin: el('uPin').value.trim() });
   }
 
   // ================= LINE message for parents =================
