@@ -1609,7 +1609,14 @@
   function switchBranch(code) {
     if (!code || code === ME.br) return;
     el('brSel').disabled = true;
-    google.script.run.withSuccessHandler(function () { location.reload(); })
+    // No location.reload(): inside the Apps Script page (sandboxed iframe) a reload leaves a blank page. Reset state in place instead.
+    google.script.run.withSuccessHandler(function (r) {
+      ME = r.user; DATA = null; picked = {}; QUEUE = []; renderQueue();
+      STATS = null; sInit = false; el('sCls').innerHTML = '<option value="">ทุกคลาส</option>'; el('sOut').innerHTML = ''; el('sTools').style.display = 'none';
+      el('hOut').innerHTML = ''; el('uBranch').innerHTML = '';
+      el('date').value = ''; el('hFrom').value = ''; el('hTo').value = '';
+      el('brSel').disabled = false; closeMenu(); startApp();
+    })
       .withFailureHandler(function (e) { el('brSel').disabled = false; if (authErr(e)) return; alert(e.message); }).setBranch(TOKEN, code);
   }
   function showRegister() {
