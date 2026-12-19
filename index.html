@@ -1072,6 +1072,7 @@
     el('loading').className = 'muted';
     google.script.run.withSuccessHandler(function (d) {
       DATA = d; ME = d.me;
+      if (!isOwner()) { el('tabU').className = 'hidden'; fillBrSel(); if (!el('secU').classList.contains('hidden')) showTab('C'); }   // v29: role may have changed since login
       el('loading').className = 'hidden';
       if (!el('date').value) el('date').value = d.today;
       if (!el('hFrom').value) { el('hFrom').value = d.today; el('hTo').value = d.today; }
