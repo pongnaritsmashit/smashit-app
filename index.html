@@ -215,6 +215,8 @@
       <select id="dur"><option value="1">1 ชั่วโมง</option><option value="1.5">1.5 ชั่วโมง</option><option value="2">2 ชั่วโมง</option></select></div>
       <label>เวลา</label>
       <select id="time"></select>
+      <div id="spPriceBox" class="hidden"><label>ราคา Drop-in คลาสพิเศษ (บาท/คน)</label>
+      <input id="spPrice" type="number" inputmode="numeric" min="0" step="1" placeholder="เช่น 800 (ฟรี = 0)"></div>
       <label><input type="checkbox" id="special" style="width:auto"> คลาสพิเศษ / ชดเชย (เลือกคลาสและเวลาเองได้ทุกคลาส)</label>
 
       <div class="sep"></div>
@@ -1159,7 +1161,8 @@
   function onClsChange() {
     var c = el('cls').value, rate = DATA && DATA.prices && DATA.prices[c];
     el('durBox').classList.toggle('hidden', !(ME && ME.br === 'CWN' && el('special').checked));
-    el('clsInfo').textContent = c && rate ? 'Drop-in ' + Number(String(rate).replace(/,/g, '')).toLocaleString() + ' บาท/ครั้ง' : '';
+    el('clsInfo').textContent = c && rate ? (el('special').checked ? 'ราคาปกติ ' : '') + 'Drop-in ' + Number(String(rate).replace(/,/g, '')).toLocaleString() + ' บาท/ครั้ง' : '';
+    el('spPriceBox').classList.toggle('hidden', !el('special').checked);
     if (schedLocked) {
       var m = schedFor(el('date').value).filter(function (x) { return x.cls === c; });
       if (m.length > 1) {   // same class twice that day: pick one of its scheduled times
@@ -1246,13 +1249,15 @@
       date: el('date').value, cls: el('cls').value, time: el('time').value.trim(),
       students: studentList(),
       dropins: el('dropins').value.split('\n').map(function (x) { return x.trim(); }).filter(String),
-      note: el('note').value.trim()
+      note: el('note').value.trim(),
+      special: el('special').checked,
+      price: el('special').checked ? el('spPrice').value.trim() : ''
     };
   }
   function hasForm() { var f = formItem(); return !!(f.cls || f.students.length || f.dropins.length); }
   function clearForm(keepDate) {
     picked = {}; el('dropins').value = ''; el('note').value = ''; el('q').value = '';
-    el('cls').value = ''; el('time').value = '';
+    el('cls').value = ''; el('time').value = ''; el('spPrice').value = '';
     applySched(); renderChips(); renderPkg();
   }
   function save(force, autoNew) {
@@ -1298,6 +1303,7 @@
     if (!f.date) { setCMsg('err', 'กรุณาใส่วันที่'); window.scrollTo(0, 0); return; }
     if (!f.cls) { setCMsg('err', 'กรุณาเลือกคลาสก่อนเพิ่ม'); window.scrollTo(0, 0); return; }
     if (!nPeople(f)) { setCMsg('err', 'ยังไม่ได้เลือกนักเรียนในคลาสนี้'); window.scrollTo(0, 0); return; }
+    if (f.special && f.dropins.length && !/^\d{1,6}$/.test(f.price)) { setCMsg('err', 'กรุณาใส่ราคา Drop-in ของคลาสพิเศษ'); window.scrollTo(0, 0); return; }
     QUEUE.push(f); setCMsg('', '');
     clearForm(); renderQueue(); window.scrollTo(0, 0);
   }
@@ -1305,7 +1311,8 @@
     var it = QUEUE.splice(i, 1)[0];
     if (hasForm()) QUEUE.push(formItem());
     el('date').value = it.date;
-    el('special').checked = !schedFor(it.date).some(function (x) { return x.cls === it.cls && x.time === it.time; });
+    el('special').checked = it.special || !schedFor(it.date).some(function (x) { return x.cls === it.cls && x.time === it.time; });
+    el('spPrice').value = it.price || '';
     applySched(); el('cls').value = it.cls;
     var p = it.time.split('-').map(function (t) { var a = t.split(':'); return Number(a[0]) + Number(a[1]) / 60; }), h = String(p[1] - p[0]);
     if (h === '1' || h === '1.5' || h === '2') el('dur').value = h;
@@ -1325,7 +1332,7 @@
       var t = mk('div', 't');
       t.appendChild(mk('div', '', it.cls + (it.time ? ' · ' + it.time : '')));
       var names = it.students.map(function (l) { return l.split(' · ').slice(1).join(' · ') || l; }).concat(it.dropins);
-      t.appendChild(mk('div', 's', fmtD(it.date) + ' · ' + nPeople(it) + ' คน: ' + names.join(', ')));
+      t.appendChild(mk('div', 's', fmtD(it.date) + ' · ' + nPeople(it) + ' คน: ' + names.join(', ') + (it.special && it.dropins.length ? ' · Drop-in คนละ ' + it.price + ' บาท' : '')));
       row.appendChild(t);
       var e = mk('button', 'pill Valid', 'แก้'); e.style.border = '0'; e.onclick = function () { editQueued(i); };
       var d = mk('button', 'pill Expired', 'ลบ'); d.style.border = '0'; d.onclick = function () { QUEUE.splice(i, 1); renderQueue(); };
