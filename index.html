@@ -145,6 +145,8 @@
   .dK { display:flex; gap:8px; margin-bottom:10px } .dK div { flex:1; background:var(--field); border-radius:12px; padding:9px 10px; min-width:0 } .dK b { display:block; font-size:19px } .dK span { font-size:12px; color:var(--mut) }
   .dR { border-top:1px solid var(--line); padding:10px 0 } .dR summary { cursor:pointer; list-style:none } .dR summary::-webkit-details-marker { display:none }
   .dH { display:flex; justify-content:space-between; gap:10px; font-weight:600 } .dH span::before { content:'▸ ' } .dR[open] .dH span::before { content:'▾ ' } .dH b { white-space:nowrap } .dBad { color:var(--warn); font-size:13px } .dH .dBad { font-size:inherit }
+  .cW { display:flex; gap:5px } .cW div { flex:1; text-align:center; background:var(--field); border-radius:10px; padding:7px 0; font-size:12px; color:var(--mut); min-width:0 } .cW b { display:block; font-size:16px; color:var(--ink) } .cW .hi, .cW .hi b { background:var(--acc); color:#fff }
+  .cT { font-weight:600; font-size:14.5px; margin:16px 0 6px } .cL { display:flex; justify-content:space-between; gap:10px; border-top:1px solid var(--line); padding:7px 0; font-size:13.5px } .cL b { white-space:nowrap; font-weight:600 }
   .dT { margin-bottom:10px }
   .dL { background:var(--field); border-radius:10px; padding:8px 10px; margin-top:8px; font-size:13px } .dL div { display:flex; justify-content:space-between; gap:10px; padding:3px 0 }
 </style>
@@ -293,6 +295,13 @@
   <!-- STATS (v22) -->
   <section id="secS" class="hidden">
     <div class="pageTitle">สรุป</div>
+    <div class="card" id="cuCard">
+      <label>ค้นหาลูกค้า (มากี่ครั้ง วันไหนบ้าง)</label>
+      <div style="display:flex;gap:8px;margin-bottom:10px"><input id="cuQ" placeholder="พิมพ์ชื่อ เช่น Ray" autocomplete="off" enterkeyhint="search" style="flex:1;margin:0"><button class="btn" id="cuGo" type="button" style="width:auto;margin:0;padding:0 18px">ค้นหา</button></div>
+      <div class="sChips hidden" id="cuChips"></div>
+      <div id="cuCustom" class="hidden" style="display:flex;gap:8px;margin-bottom:8px"><div style="flex:1"><label>ตั้งแต่</label><input type="date" id="cuFrom"></div><div style="flex:1"><label>ถึง</label><input type="date" id="cuTo"></div></div>
+      <div id="cuOut"></div>
+    </div>
     <div class="card">
       <div class="sChips" id="sChips">
         <button data-r="today">วันนี้</button><button data-r="month" class="on">เดือนนี้</button><button data-r="7">7 วันล่าสุด</button><button data-r="lastwk">สัปดาห์ที่แล้ว</button><button data-r="prev">เดือนก่อน</button><button data-r="pickm">เลือกเดือน</button><button data-r="custom">เลือกช่วง</button>
@@ -432,6 +441,7 @@
   }
   function sInitUi() {
     if (sInit) return; sInit = true;
+    cuInit();
     var sel = el('sCls');
     DATA.classes.forEach(function (c) { var o = mk('option', '', plainCls(c)); o.value = c; sel.appendChild(o); });
     [].forEach.call(el('sChips').children, function (b) {
@@ -528,6 +538,105 @@
     };
     draw(); c.appendChild(t); c.appendChild(list); c.appendChild(note);
     return c;
+  }
+  // v39: one customer: visits per week / weekday, packages, payments (money comes from the server for Admin only)
+  var cuKey = 'month', cuSeq = 0;
+  function cuReset() { cuSeq++; cuKey = 'month'; el('cuQ').value = ''; el('cuOut').innerHTML = ''; el('cuChips').className = 'sChips hidden'; el('cuCustom').style.display = 'none'; }
+  function cuRange() {
+    if (cuKey === 'week') { var t = sDate(DATA.today), a = new Date(t); a.setDate(a.getDate() - (t.getDay() + 6) % 7); return [sIso(a), DATA.today]; }
+    if (cuKey === 'custom') return [el('cuFrom').value, el('cuTo').value];
+    return sRangeFor(cuKey);
+  }
+  function cuInit() {
+    el('cuGo').onclick = cuLoad;
+    el('cuQ').onkeydown = function (e) { if (e.key === 'Enter') { e.preventDefault(); el('cuQ').blur(); cuLoad(); } };
+    el('cuFrom').onchange = el('cuTo').onchange = cuLoad;
+    el('cuCustom').className = ''; el('cuCustom').style.display = 'none';
+  }
+  function cuChips() {
+    var t = el('cuChips'); t.innerHTML = ''; t.className = 'sChips';
+    [['week', 'สัปดาห์นี้'], ['month', 'เดือนนี้'], ['prev', 'เดือนก่อน'], ['custom', 'เลือกช่วง']].forEach(function (x) {
+      var b = mk('button', cuKey === x[0] ? 'on' : '', x[1]); b.type = 'button';
+      b.onclick = function () {
+        if (x[0] === 'custom' && !el('cuFrom').value) { el('cuFrom').value = sRangeFor('month')[0]; el('cuTo').value = DATA.today; }
+        cuKey = x[0]; cuLoad();
+      };
+      t.appendChild(b);
+    });
+    el('cuCustom').style.display = cuKey === 'custom' ? 'flex' : 'none';
+  }
+  function cuPick(names) {
+    var t = mk('div', 'sChips');
+    names.forEach(function (n) { var b = mk('button', '', n); b.type = 'button'; b.onclick = function () { el('cuQ').value = n; cuLoad(); }; t.appendChild(b); });
+    return t;
+  }
+  function cuLoad() {
+    var q = el('cuQ').value.trim(), o = el('cuOut'); if (!DATA) return;
+    if (!q) { cuReset(); return; }
+    cuChips();
+    var r = cuRange(); if (!r[0] || !r[1]) return;
+    var my = ++cuSeq; o.innerHTML = ''; o.appendChild(mk('div', 'muted', 'กำลังโหลด…'));
+    google.script.run.withSuccessHandler(function (c) { if (my === cuSeq) cuRender(c, q); })
+      .withFailureHandler(function (e) { if (my !== cuSeq || authErr(e)) return; o.innerHTML = ''; o.appendChild(mk('div', 'msg err', e.message)); })
+      .getCustomer(TOKEN, q, r[0], r[1]);
+  }
+  function cuRender(c, q) {
+    var o = el('cuOut'), baht = function (v) { return v.toLocaleString('en-US'); }; o.innerHTML = '';
+    var line = function (a, b, bad) { var w = mk('div', 'cL'); w.appendChild(mk('span', '', a)); w.appendChild(mk('b', bad ? 'dBad' : '', b)); o.appendChild(w); };
+    var head = function (t) { o.appendChild(mk('div', 'cT', t)); };
+    if (!c.found) {
+      o.appendChild(mk('div', 'muted', c.choices.length ? 'เลือกชื่อที่ต้องการ' + (c.more ? ' (มีอีก ' + c.more + ' ชื่อ พิมพ์ให้ละเอียดขึ้น)' : '') : 'ไม่พบชื่อ "' + q + '" ในแพ็กเกจและ Drop-in ของสาขานี้'));
+      if (c.choices.length) o.appendChild(cuPick(c.choices));
+      return;
+    }
+    head(c.name + ' · ' + sD(c.from) + ' – ' + sD(c.to));
+    var left = c.active.reduce(function (n, k) { return n + k.remaining; }, 0), k = mk('div', 'dK');
+    var kpi = [[c.visits.length, 'ครั้งที่มา']]; if (c.money) kpi.push([baht(c.money.total), 'บาท จ่ายแล้ว']); kpi.push([c.active.length ? left : '-', 'ครั้ง แพ็กเกจเหลือ']);
+    kpi.forEach(function (x) { var b = mk('div'); b.appendChild(mk('b', '', String(x[0]))); b.appendChild(mk('span', '', x[1])); k.appendChild(b); });
+    o.appendChild(k);
+    if (c.visits.length) {
+      head('มาวันไหนบ่อย');
+      var wd = [0, 0, 0, 0, 0, 0, 0], wk = {}; c.visits.forEach(function (v) {
+        var d = sDate(v.iso), g = d.getDay(); wd[g]++;
+        d.setDate(d.getDate() - (g + 6) % 7); var m = sIso(d); wk[m] = (wk[m] || 0) + 1;
+      });
+      var mx = Math.max.apply(null, wd), w = mk('div', 'cW');
+      [1, 2, 3, 4, 5, 6, 0].forEach(function (g) { var b = mk('div', wd[g] === mx ? 'hi' : '', SDAY[g]); b.appendChild(mk('b', '', String(wd[g]))); w.appendChild(b); });
+      o.appendChild(w);
+      head('รายสัปดาห์ (จ – อา)');
+      Object.keys(wk).sort().reverse().forEach(function (m) {
+        var e = sDate(m); e.setDate(e.getDate() + 6); var z = sIso(e);
+        line(sDM(m < c.from ? c.from : m) + ' – ' + sDM(z > c.to ? c.to : z), wk[m] + ' ครั้ง');
+      });
+    }
+    if (c.active.length) {
+      head('แพ็กเกจที่เหลืออยู่ (ณ ตอนนี้)');
+      c.active.forEach(function (p) { line(p.id + ' · ' + p.pkg + (p.shared ? ' · ใช้ร่วมกัน: ' + p.shared : '') + (p.expiry ? ' · หมดอายุ ' + p.expiry : ''), 'เหลือ ' + p.remaining + '/' + p.sessions); });
+    }
+    if (c.money) {
+      var y = c.money; head('เงินที่จ่ายในช่วงนี้');
+      y.paid.forEach(function (p) { line(sDM(p.iso) + ' · Package ' + p.pkg + ' (' + p.id + ')' + (p.shared ? ' · ใช้ร่วมกัน: ' + p.shared : ''), p.price ? baht(p.price) : 'ไม่มีราคา', !p.price); });
+      y.drop.forEach(function (d) { line('Drop-in ' + baht(d[0]) + ' × ' + d[1] + ' ครั้ง', baht(d[0] * d[1])); });
+      if (y.noPrice) line('Drop-in ' + y.noPrice + ' ครั้ง', 'ไม่มีราคา', true);
+      if (!y.paid.length && !y.drop.length && !y.noPrice) o.appendChild(mk('div', 'muted', 'ไม่มีการจ่ายในช่วงนี้'));
+      y.wait.forEach(function (p) { line('รอชำระ (ไม่รวมในยอด) · ' + p.pkg + ' (' + p.id + ')', p.price ? baht(p.price) : 'ไม่มีราคา', true); });
+    }
+    if (c.money && c.money.use.length) {
+      var u = c.money.use, bt = function (v) { return v.toLocaleString('en-US', { maximumFractionDigits: 2 }); };
+      head('มูลค่าแพ็กเกจที่ใช้ไปในช่วงนี้');
+      u.forEach(function (p) {
+        line(p.id + ' · ' + p.pkg + ' · ใช้ ' + p.n + ' ครั้ง' + (p.per ? ' · ' + bt(p.price) + ' ÷ ' + p.sessions + ' = ' + bt(p.per) + ' บาท/ครั้ง' : '')
+          + (p.over ? ' · เกินแพ็ก ' + p.over + ' ครั้ง (ไม่คิดมูลค่า)' : '') + (p.closed ? ' · แพ็กปิดแล้ว หารตามครั้งที่ใช้จริง' : '') + (p.paid ? '' : ' · ยังไม่ลงวันจ่าย'), p.per ? bt(p.value) + ' บาท' : 'ไม่มีราคา', !p.per);
+      });
+      line('รวมใช้ไป ' + u.reduce(function (n, p) { return n + p.n; }, 0) + ' ครั้ง', bt(u.reduce(function (n, p) { return n + p.value; }, 0)) + ' บาท');
+    }
+    head('วันที่มา'); if (!c.visits.length) o.appendChild(mk('div', 'muted', 'ไม่มีการเช็คชื่อในช่วงนี้'));
+    c.visits.forEach(function (v) {
+      line(SDAY[sDate(v.iso).getDay()] + ' ' + sDM(v.iso) + ' · ' + v.time + ' · ' + plainCls(v.cls) + (v.shared ? ' · แพ็กร่วม ' + v.shared : '') + (v.note ? ' · ' + v.note : ''),
+        v.drop ? 'Drop-in' + (v.price ? ' ' + baht(v.price) : '') : 'Package ' + v.count);
+    });
+    if (c.similar.length) { head('ชื่อใกล้เคียง (อาจเป็นคนเดียวกัน)'); o.appendChild(cuPick(c.similar)); }
+    if (c.visits.some(function (v) { return v.shared; })) o.appendChild(mk('div', 'muted', 'แพ็กที่ใช้ร่วมกันนับทุกครั้งที่ใช้แพ็กนั้น แยกไม่ได้ว่าใครมา'));
   }
   function renderStats(s) {
     var o = el('sOut'); o.innerHTML = '';
@@ -1684,6 +1793,7 @@
   }
   function startApp() {
     ['cMsg', 'apMsg', 'hMsg', 'sMsg', 'uMsg'].forEach(function (id) { el(id).innerHTML = ''; });   // v32: no stale error from a previous user/session
+    cuReset();
     el('secL').className = 'hidden';
     el('tabsBar').className = 'tabs';
     var nm = String(ME.name || '?');
@@ -1726,6 +1836,7 @@
     // No location.reload(): inside the Apps Script page (sandboxed iframe) a reload leaves a blank page. Reset state in place instead.
     google.script.run.withSuccessHandler(function (r) {
       ME = r.user; DATA = null; picked = {}; QUEUE = []; renderQueue();
+      cuReset();
       STATS = null; sInit = false; el('sCls').innerHTML = '<option value="">ทุกคลาส</option>'; el('sOut').innerHTML = ''; el('sTools').style.display = 'none';
       el('hOut').innerHTML = ''; el('uBranch').innerHTML = '';
       el('date').value = ''; el('hFrom').value = ''; el('hTo').value = '';
