@@ -1001,9 +1001,17 @@
     }).deleteLogRow(TOKEN, x.row, { iso: x.iso, cls: x.cls, pkg: x.pkg, dropin: x.dropin });
   }
 
-  function timeOpts(sel, cur) {
-    var list = (DATA.timeOptions && DATA.timeOptions.length) ? DATA.timeOptions.slice() : DATA.times.slice();
-    if (!(DATA.timeOptions && DATA.timeOptions.length)) {   // branch without a fixed time list: used times + hourly slots
+  // the branch's timetable times, earliest first
+  function tableTimes() {
+    var src = !ME ? {} : ME.br === 'CRY' ? SCHED : (DATA.schedule || {}), out = [];
+    Object.keys(src).forEach(function (d) { src[d].forEach(function (x) { if (out.indexOf(x[1]) < 0) out.push(x[1]); }); });
+    return out.sort(function (a, b) { return parseInt(a, 10) - parseInt(b, 10) || parseInt(a.split('-')[1], 10) - parseInt(b.split('-')[1], 10); });
+  }
+  // free = special / make-up class: any time may be picked
+  function timeOpts(sel, cur, free) {
+    var table = free ? [] : tableTimes();
+    var list = table.length ? table : (DATA.timeOptions && DATA.timeOptions.length) ? DATA.timeOptions.slice() : DATA.times.slice();
+    if (!table.length && !(DATA.timeOptions && DATA.timeOptions.length)) {   // branch without a fixed time list: used times + hourly slots
       for (var h = 7; h <= 21; h++) { var sl = h + ':00-' + (h + 1) + ':00'; if (list.indexOf(sl) < 0) list.push(sl); }
     }
     if (cur && list.indexOf(cur) < 0) list.push(cur);
@@ -1056,14 +1064,17 @@
     sel.innerHTML = '';
     sel.appendChild(mk('option', '', '— เลือกคลาส —')).value = '';
     schedLocked = sc.length > 0;
-    (schedLocked ? sc : DATA.classes.map(function (c) { return { cls: c, time: '' }; })).forEach(function (x) {
+    // branches with a timetable tab: no class on this day = nothing to pick, unless special / make-up
+    var dayOff = !sp && !schedLocked && !!iso && !!ME && ME.br !== 'CRY' && !!DATA.schedule;
+    (schedLocked ? sc : dayOff ? [] : DATA.classes.map(function (c) { return { cls: c, time: '' }; })).forEach(function (x) {
       if ([].some.call(sel.options, function (p) { return p.value === x.cls; })) return;
       var o = mk('option', '', plainCls(x.cls)); o.value = x.cls; sel.appendChild(o);
     });
     if (cur && [].some.call(sel.options, function (o) { return o.value === cur; })) sel.value = cur;
     else if (schedLocked && sc.length === 1) sel.value = sc[0].cls;
     el('schedNote').textContent = sp ? '(คลาสพิเศษ)' : schedLocked ? '(ตามตาราง วัน' + DAYN[dayOf(iso)] + ')' :
-      (iso ? '(วัน' + DAYN[dayOf(iso)] + 'ไม่มีคลาสตามตาราง เลือกได้ทุกคลาส)' : '');
+      (iso ? '(วัน' + DAYN[dayOf(iso)] + 'ไม่มีคลาสตามตาราง ' + (dayOff ? 'ถ้าเป็นคลาสชดเชยให้ติ๊ก "คลาสพิเศษ")' : 'เลือกได้ทุกคลาส)') : '');
+    if (dayOff) el('time').value = '';
     onClsChange();
   }
   function onClsChange() {
@@ -1082,7 +1093,10 @@
         timeOpts(el('time'), m.length ? m[0].time : '');
         el('time').disabled = true;
       }
-    } else el('time').disabled = false;
+    } else {
+      timeOpts(el('time'), el('time').value, el('special').checked);
+      el('time').disabled = false;
+    }
     updateSaveLabel();
   }
   el('date').addEventListener('change', applySched); el('date').addEventListener('input', applySched);
@@ -1211,7 +1225,8 @@
     if (hasForm()) QUEUE.push(formItem());
     el('date').value = it.date;
     el('special').checked = !schedFor(it.date).some(function (x) { return x.cls === it.cls && x.time === it.time; });
-    applySched(); el('cls').value = it.cls; onClsChange(); timeOpts(el('time'), it.time);
+    applySched(); el('cls').value = it.cls; onClsChange();
+    if (schedLocked) el('time').value = it.time; else timeOpts(el('time'), it.time, el('special').checked);
     picked = {}; it.students.forEach(function (l) { picked[l] = (picked[l] || 0) + 1; });
     el('dropins').value = it.dropins.join('\n'); el('note').value = it.note;
     renderChips(); renderPkg(); renderQueue();
