@@ -2021,7 +2021,8 @@
     var dates = [];
     String(k.datesBefore || '').split(',').forEach(function (x) { if (x.trim()) dates.push(shortD(x)); });
     (k.logItems || []).forEach(function (x) { if (x.date) dates.push(shortD(x.date)); });
-    dates.sort(function (a, b) { return dKey(a) < dKey(b) ? -1 : dKey(a) > dKey(b) ? 1 : 0; });
+    // other branches carry old-file dates with Thai years or no year: keep the file order, Log dates follow
+    if (ME && ME.br === 'CRY') dates.sort(function (a, b) { return dKey(a) < dKey(b) ? -1 : dKey(a) > dKey(b) ? 1 : 0; });
     var L = ['สรุปแพ็กเกจ Smash it Tennis Academy 🎾', who + ' · ' + k.pkg,
       'ใช้ไปแล้ว ' + used + '/' + k.sessions + ' ครั้ง · คงเหลือ ' + rem + ' ครั้ง'];
     if (dates.length) L.push('วันที่เรียน: ' + dates.join(', '));
@@ -2029,6 +2030,7 @@
     L.push('');
     if (rem <= 0) L.push('แพ็กเกจครบ ' + k.sessions + ' ครั้งแล้ว หากต้องการเรียนต่อ รบกวนต่อแพ็กเกจได้เลยครับ 🙏');
     else if (k.status === 'Expired') L.push('แพ็กเกจหมดอายุแล้ว (เหลือ ' + rem + ' ครั้ง) รบกวนติดต่อแอดมินเรื่องการต่ออายุครับ 🙏');
+    else if (k.status === 'Valid' && String(k.daysLeft).trim() !== '' && num(k.daysLeft) <= 30) L.push('แพ็กเกจใช้ได้ถึงวันที่ ' + k.expiry + ' เหลือ ' + rem + ' ครั้ง รบกวนจองคลาสมาใช้ก่อนหมดอายุนะครับ หากติดขัดเรื่องวันเวลา คุยกับแอดมินได้ครับ 🙏');
     else if (rem === 1) L.push('เหลืออีก 1 ครั้ง เตรียมต่อแพ็กเกจได้เลยครับ 🙏');
     else L.push('ขอบคุณที่เรียนกับ Smash it ครับ 🙏');
     return L.join('\n');
