@@ -145,6 +145,7 @@
   .dK { display:flex; gap:8px; margin-bottom:10px } .dK div { flex:1; background:var(--field); border-radius:12px; padding:9px 10px; min-width:0 } .dK b { display:block; font-size:19px } .dK span { font-size:12px; color:var(--mut) }
   .dR { border-top:1px solid var(--line); padding:10px 0 } .dR summary { cursor:pointer; list-style:none } .dR summary::-webkit-details-marker { display:none }
   .dH { display:flex; justify-content:space-between; gap:10px; font-weight:600 } .dH span::before { content:'▸ ' } .dR[open] .dH span::before { content:'▾ ' } .dH b { white-space:nowrap } .dBad { color:var(--warn); font-size:13px } .dH .dBad { font-size:inherit }
+  .dT { margin-bottom:10px }
   .dL { background:var(--field); border-radius:10px; padding:8px 10px; margin-top:8px; font-size:13px } .dL div { display:flex; justify-content:space-between; gap:10px; padding:3px 0 }
 </style>
 <style>header { padding-top:calc(10px + env(safe-area-inset-top)); }</style>
@@ -294,7 +295,7 @@
     <div class="pageTitle">สรุป</div>
     <div class="card">
       <div class="sChips" id="sChips">
-        <button data-r="month" class="on">เดือนนี้</button><button data-r="7">7 วันล่าสุด</button><button data-r="lastwk">สัปดาห์ที่แล้ว</button><button data-r="prev">เดือนก่อน</button><button data-r="pickm">เลือกเดือน</button><button data-r="custom">เลือกช่วง</button>
+        <button data-r="today">วันนี้</button><button data-r="month" class="on">เดือนนี้</button><button data-r="7">7 วันล่าสุด</button><button data-r="lastwk">สัปดาห์ที่แล้ว</button><button data-r="prev">เดือนก่อน</button><button data-r="pickm">เลือกเดือน</button><button data-r="custom">เลือกช่วง</button>
       </div>
       <div id="sMonth" class="hidden"><label>เดือน</label><input type="month" id="sMon"></div>
       <div id="sCustom" class="hidden">
@@ -421,6 +422,7 @@
   function sRangeFor(k) {
     var t = sDate(DATA.today), a, b;
     if (k === 'month') { a = new Date(t.getFullYear(), t.getMonth(), 1, 12); b = t; }
+    else if (k === 'today') { a = t; b = t; }
     else if (k === '7') { a = new Date(t); a.setDate(a.getDate() - 6); b = t; }
     else if (k === 'lastwk') { var dw = (t.getDay() + 6) % 7; a = new Date(t); a.setDate(a.getDate() - dw - 7); b = new Date(a); b.setDate(b.getDate() + 6); }
     else if (k === 'pickm') { var mv = (el('sMon').value || DATA.today.slice(0, 7)).split('-'); if (mv.length !== 2) return ['', '']; a = new Date(+mv[0], +mv[1] - 1, 1, 12); b = new Date(+mv[0], +mv[1], 0, 12); }
@@ -475,27 +477,56 @@
     });
   }
   function sNames(h) { return h.names.length ? h.names.join(', ') + (h.n > h.names.length ? ' +' + (h.n - h.names.length) : '') : ''; }
+  var sDropDay = false; // v38: false = per class, true = per day
+  function sDropRow(title, sub, money, bad, lines) {
+    var baht = function (v) { return v.toLocaleString('en-US'); }, r = mk('details', 'dR'), h = mk('summary'), top = mk('div', 'dH');
+    top.appendChild(mk('span', '', title)); top.appendChild(mk('b', bad && !money ? 'dBad' : '', baht(money) + ' บาท')); h.appendChild(top);
+    h.appendChild(mk('div', 'muted', sub));
+    if (bad) h.appendChild(mk('div', 'dBad', bad + ' ครั้ง ยังไม่มีราคาในแท็บ Classes'));
+    r.appendChild(h);
+    var l = mk('div', 'dL');
+    lines.forEach(function (q) { var w = mk('div'); w.appendChild(mk('span', '', q[0])); w.appendChild(mk('b', '', baht(q[1]))); l.appendChild(w); });
+    r.appendChild(l); return r;
+  }
+  function sDropDays(d) {
+    var by = {};
+    d.classes.forEach(function (x) {
+      x.rounds.forEach(function (q) {
+        var g = by[q.iso] = by[q.iso] || { iso: q.iso, n: 0, money: 0, bad: 0, rounds: [] };
+        g.n += q.names.length; g.money += q.money; if (!q.money) g.bad += q.names.length; g.rounds.push({ cls: x.cls, time: q.time, names: q.names, money: q.money });
+      });
+    });
+    var start = function (t) { return parseInt(t, 10) || 0; };
+    return Object.keys(by).sort().reverse().map(function (k) {
+      by[k].rounds.sort(function (a, b) { return start(a.time) - start(b.time); }); return by[k];
+    });
+  }
   // v37: Drop-in per class; tap a class to see each round (everyone sees this card)
   function sDropin(d) {
-    var c = sCard('Drop-in แยกตามคลาส'), baht = function (v) { return v.toLocaleString('en-US'); };
+    var c = sCard('Drop-in แยกตามคลาส / รายวัน'), baht = function (v) { return v.toLocaleString('en-US'); };
     var k = mk('div', 'dK');
     [[baht(d.money), 'บาท รวม Drop-in'], [d.n, 'ครั้ง'], [d.people, 'คน']].forEach(function (x) {
       var b = mk('div'); b.appendChild(mk('b', '', String(x[0]))); b.appendChild(mk('span', '', x[1])); k.appendChild(b);
     });
     c.appendChild(k);
-    d.classes.forEach(function (x) {
-      var r = mk('details', 'dR'), h = mk('summary'), top = mk('div', 'dH'), bad = x.noPrice > 0;
-      top.appendChild(mk('span', '', plainCls(x.cls))); top.appendChild(mk('b', bad && !x.money ? 'dBad' : '', baht(x.money) + ' บาท')); h.appendChild(top);
-      h.appendChild(mk('div', 'muted', x.prices.map(function (p) { return baht(p[0]) + ' บาท/ครั้ง × ' + p[1] + ' ครั้ง'; }).concat(x.people + ' คน').join(' · ')));
-      if (bad) h.appendChild(mk('div', 'dBad', x.noPrice + ' ครั้ง ยังไม่มีราคาในแท็บ Classes'));
-      r.appendChild(h);
-      var l = mk('div', 'dL');
-      x.rounds.forEach(function (q) {
-        var w = mk('div'); w.appendChild(mk('span', '', SDAY[sDate(q.iso).getDay()] + ' ' + sDM(q.iso) + ' · ' + q.time + ' · ' + q.names.join(', '))); w.appendChild(mk('b', '', baht(q.money))); l.appendChild(w);
+    var t = mk('div', 'sChips dT'), list = mk('div'), note = mk('div', 'muted');
+    var draw = function () {
+      list.innerHTML = ''; t.innerHTML = '';
+      [['รายคลาส', false], ['รายวัน', true]].forEach(function (x) {
+        var b = mk('button', sDropDay === x[1] ? 'on' : '', x[0]); b.type = 'button';
+        b.onclick = function () { sDropDay = x[1]; draw(); }; t.appendChild(b);
       });
-      r.appendChild(l); c.appendChild(r);
-    });
-    c.appendChild(mk('div', 'muted', 'แตะชื่อคลาสเพื่อดูวันที่ เวลา และชื่อคนที่มา · ใช้ราคาปัจจุบันในแท็บ Classes'));
+      if (sDropDay) sDropDays(d).forEach(function (g) {
+        list.appendChild(sDropRow(SDAY[sDate(g.iso).getDay()] + ' ' + sDM(g.iso), g.n + ' ครั้ง · ' + g.rounds.length + ' คลาส', g.money, g.bad,
+          g.rounds.map(function (q) { return [q.time + ' · ' + plainCls(q.cls) + ' · ' + q.names.join(', '), q.money]; })));
+      });
+      else d.classes.forEach(function (x) {
+        list.appendChild(sDropRow(plainCls(x.cls), x.prices.map(function (p) { return baht(p[0]) + ' บาท/ครั้ง × ' + p[1] + ' ครั้ง'; }).concat(x.people + ' คน').join(' · '), x.money, x.noPrice,
+          x.rounds.map(function (q) { return [SDAY[sDate(q.iso).getDay()] + ' ' + sDM(q.iso) + ' · ' + q.time + ' · ' + q.names.join(', '), q.money]; })));
+      });
+      note.textContent = (sDropDay ? 'แตะวันที่เพื่อดูคลาส เวลา และชื่อคนที่มา' : 'แตะชื่อคลาสเพื่อดูวันที่ เวลา และชื่อคนที่มา') + ' · ใช้ราคาปัจจุบันในแท็บ Classes';
+    };
+    draw(); c.appendChild(t); c.appendChild(list); c.appendChild(note);
     return c;
   }
   function renderStats(s) {
