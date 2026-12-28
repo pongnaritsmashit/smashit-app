@@ -261,7 +261,8 @@
       </div>
       <div class="muted" id="apId"></div>
       <label>ชื่อลูกค้า (ใช้ร่วมกันหลายคน คั่นด้วย ,)</label><input id="apClient" placeholder="เช่น Sirin หรือ Malin , Makin">
-      <label>วันที่จ่าย (เว้นว่างถ้ายังไม่จ่าย)</label><input type="date" id="apPay">
+      <div id="apPayBox"><label>วันที่จ่าย (เว้นว่างถ้ายังไม่จ่าย)</label><input type="date" id="apPay"></div>
+      <div class="muted hidden" id="apPayNote">แพ็กจะขึ้นว่า "รอวันจ่าย" จนกว่า Admin จะใส่วันที่จ่าย</div>
       <div class="row2">
         <div><label>ราคา</label><input id="apPrice" inputmode="numeric"></div>
         <div><label>จำนวนครั้ง</label><input id="apSessions" inputmode="numeric"></div>
@@ -413,7 +414,7 @@
     if (t === 'A' && DATA) refresh();
     if (t === 'H' && DATA) { editing = false; loadHist(); }
     if (t === 'B' && DATA) refresh();
-    if (el('apCard').className.indexOf('hidden') >= 0) el('apOpen').className = isAdmin() ? 'btn sec' : 'btn sec hidden';
+    if (el('apCard').className.indexOf('hidden') >= 0) el('apOpen').className = 'btn sec';
   }
 
   // ================= v22 Dashboard ("สรุป") =================
@@ -1454,6 +1455,8 @@
     el('apMsg').innerHTML = ''; el('apDup').innerHTML = '';
     el('apCard').className = 'card'; el('apOpen').className = 'btn sec hidden';
     el('apId').textContent = 'กำลังโหลด…';
+    el('apPayBox').className = isAdmin() ? '' : 'hidden';
+    el('apPayNote').className = isAdmin() ? 'muted hidden' : 'muted';
     google.script.run.withSuccessHandler(function (t) {
       PTYPES = t; var sel = el('apPkg'); sel.innerHTML = '';
       t.forEach(function (x, i) { var o = mk('option', '', x.pkg); o.value = i; sel.appendChild(o); });
@@ -1477,7 +1480,7 @@
     el('apSessions').value = t.sessions; el('apValid').value = t.valid;
     el('apDup').innerHTML = '';
   }
-  function closeAddPkg() { el('apCard').className = 'card hidden'; el('apOpen').className = isAdmin() ? 'btn sec' : 'btn sec hidden'; }
+  function closeAddPkg() { el('apCard').className = 'card hidden'; el('apOpen').className = 'btn sec'; }
   function addPkg(force) {
     var t = PTYPES[el('apPkg').value];
     var isNew = el('apPkg').value === 'new';
