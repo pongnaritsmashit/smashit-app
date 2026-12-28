@@ -246,6 +246,10 @@
     <div class="card hidden" id="apCard">
       <div style="font-weight:600">เพิ่มแพ็กเกจใหม่</div>
       <label>แพ็กเกจ</label><select id="apPkg" onchange="apFill()"></select>
+      <div class="hidden" id="apNew">
+        <label>ชื่อแพ็กเกจใหม่</label><input id="apNewName" maxlength="40" placeholder="เช่น 10 Kids">
+        <label>ตัวย่อ ID (อังกฤษ 1-3 ตัว · เด็กใช้ K หรือ J)</label><input id="apNewPre" maxlength="3" placeholder="เช่น K" autocapitalize="characters" style="text-transform:uppercase" oninput="apFill(true)">
+      </div>
       <div class="muted" id="apId"></div>
       <label>ชื่อลูกค้า (ใช้ร่วมกันหลายคน คั่นด้วย ,)</label><input id="apClient" placeholder="เช่น Sirin หรือ Malin , Makin">
       <label>วันที่จ่าย (เว้นว่างถ้ายังไม่จ่าย)</label><input type="date" id="apPay">
@@ -1366,11 +1370,20 @@
     google.script.run.withSuccessHandler(function (t) {
       PTYPES = t; var sel = el('apPkg'); sel.innerHTML = '';
       t.forEach(function (x, i) { var o = mk('option', '', x.pkg); o.value = i; sel.appendChild(o); });
-      ['apClient', 'apPay', 'apNote', 'apUsed'].forEach(function (id) { el(id).value = ''; });
+      if (ME.br !== 'CRY') { var nw = mk('option', '', '+ ตั้งชื่อใหม่'); nw.value = 'new'; sel.appendChild(nw); }
+      ['apClient', 'apPay', 'apNote', 'apUsed', 'apNewName', 'apNewPre'].forEach(function (id) { el(id).value = ''; });
       apFill();
     }).withFailureHandler(function (e) { if (authErr(e)) return; el('apId').textContent = 'โหลดไม่สำเร็จ: ' + e.message; }).getPkgTypes(TOKEN);
   }
-  function apFill() {
+  function apFill(typing) {
+    var isNew = el('apPkg').value === 'new';
+    el('apNew').className = isNew ? '' : 'hidden';
+    if (isNew) {
+      var pre = el('apNewPre').value.trim().toUpperCase();
+      el('apId').textContent = pre ? 'ID จะขึ้นต้นด้วย ' + pre + '-' : 'ตั้งครั้งเดียว ครั้งต่อไปชื่อนี้จะอยู่ในรายการ';
+      if (!typing) { ['apPrice', 'apSessions', 'apValid'].forEach(function (id) { el(id).value = ''; }); el('apDup').innerHTML = ''; }
+      return;
+    }
     var t = PTYPES[el('apPkg').value]; if (!t) return;
     el('apId').textContent = 'ID ใหม่: ' + t.nextId + ' (แทรกต่อท้ายกลุ่ม ' + t.pkg + ')';
     var pr = Number(String(t.price).replace(/,/g, '')); el('apPrice').value = (t.price === '' || isNaN(pr)) ? '' : pr.toLocaleString('en-US');
@@ -1380,7 +1393,8 @@
   function closeAddPkg() { el('apCard').className = 'card hidden'; el('apOpen').className = isAdmin() ? 'btn sec' : 'btn sec hidden'; }
   function addPkg(force) {
     var t = PTYPES[el('apPkg').value];
-    var p = { pkg: t && t.pkg, client: el('apClient').value, pay: el('apPay').value, price: el('apPrice').value,
+    var isNew = el('apPkg').value === 'new';
+    var p = { pkg: isNew ? el('apNewName').value.trim() : t && t.pkg, newType: isNew, prefix: isNew ? el('apNewPre').value : '', client: el('apClient').value, pay: el('apPay').value, price: el('apPrice').value,
       sessions: el('apSessions').value, valid: el('apValid').value, note: el('apNote').value, used: el('apUsed').value };
     el('apSave').disabled = true; el('apDup').innerHTML = '';
     google.script.run.withSuccessHandler(function (r) {
