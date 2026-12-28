@@ -142,6 +142,10 @@
   .agrp[open] summary { margin-bottom:6px; }
   .devRow { display:flex; align-items:center; gap:8px; padding:8px 0; border-top:1px solid var(--line); font-size:14px; }
   .devRow .t { flex:1; } .devRow .s { font-size:12px; color:var(--mut); }
+  .dK { display:flex; gap:8px; margin-bottom:10px } .dK div { flex:1; background:var(--field); border-radius:12px; padding:9px 10px; min-width:0 } .dK b { display:block; font-size:19px } .dK span { font-size:12px; color:var(--mut) }
+  .dR { border-top:1px solid var(--line); padding:10px 0 } .dR summary { cursor:pointer; list-style:none } .dR summary::-webkit-details-marker { display:none }
+  .dH { display:flex; justify-content:space-between; gap:10px; font-weight:600 } .dH span::before { content:'▸ ' } .dR[open] .dH span::before { content:'▾ ' } .dH b { white-space:nowrap } .dBad { color:var(--warn); font-size:13px } .dH .dBad { font-size:inherit }
+  .dL { background:var(--field); border-radius:10px; padding:8px 10px; margin-top:8px; font-size:13px } .dL div { display:flex; justify-content:space-between; gap:10px; padding:3px 0 }
 </style>
 <style>header { padding-top:calc(10px + env(safe-area-inset-top)); }</style>
 </head>
@@ -471,6 +475,29 @@
     });
   }
   function sNames(h) { return h.names.length ? h.names.join(', ') + (h.n > h.names.length ? ' +' + (h.n - h.names.length) : '') : ''; }
+  // v37: Drop-in per class; tap a class to see each round (everyone sees this card)
+  function sDropin(d) {
+    var c = sCard('Drop-in แยกตามคลาส'), baht = function (v) { return v.toLocaleString('en-US'); };
+    var k = mk('div', 'dK');
+    [[baht(d.money), 'บาท รวม Drop-in'], [d.n, 'ครั้ง'], [d.people, 'คน']].forEach(function (x) {
+      var b = mk('div'); b.appendChild(mk('b', '', String(x[0]))); b.appendChild(mk('span', '', x[1])); k.appendChild(b);
+    });
+    c.appendChild(k);
+    d.classes.forEach(function (x) {
+      var r = mk('details', 'dR'), h = mk('summary'), top = mk('div', 'dH'), bad = x.noPrice > 0;
+      top.appendChild(mk('span', '', plainCls(x.cls))); top.appendChild(mk('b', bad && !x.money ? 'dBad' : '', baht(x.money) + ' บาท')); h.appendChild(top);
+      h.appendChild(mk('div', 'muted', x.prices.map(function (p) { return baht(p[0]) + ' บาท/ครั้ง × ' + p[1] + ' ครั้ง'; }).concat(x.people + ' คน').join(' · ')));
+      if (bad) h.appendChild(mk('div', 'dBad', x.noPrice + ' ครั้ง ยังไม่มีราคาในแท็บ Classes'));
+      r.appendChild(h);
+      var l = mk('div', 'dL');
+      x.rounds.forEach(function (q) {
+        var w = mk('div'); w.appendChild(mk('span', '', SDAY[sDate(q.iso).getDay()] + ' ' + sDM(q.iso) + ' · ' + q.time + ' · ' + q.names.join(', '))); w.appendChild(mk('b', '', baht(q.money))); l.appendChild(w);
+      });
+      r.appendChild(l); c.appendChild(r);
+    });
+    c.appendChild(mk('div', 'muted', 'แตะชื่อคลาสเพื่อดูวันที่ เวลา และชื่อคนที่มา · ใช้ราคาปัจจุบันในแท็บ Classes'));
+    return c;
+  }
   function renderStats(s) {
     var o = el('sOut'); o.innerHTML = '';
     var k = mk('div', 'sKpi');
@@ -514,6 +541,7 @@
       sBars(c, s.top.map(function (x) { return { n: x.name + (x.drop ? ' · Drop-in' : ''), v: x.n, d: x.drop }; }), s.top.length ? s.top[0].n : 1);
       o.appendChild(c);
     }
+    if (s.dropin && s.dropin.n) o.appendChild(sDropin(s.dropin));
     var h = s.health;
     c = sCard('แพ็กเกจที่ต้องตามต่อ', 'ณ ตอนนี้');
     var g = mk('div', 'sPk');
