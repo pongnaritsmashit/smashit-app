@@ -211,6 +211,8 @@
       <label>คลาส <span class="muted" id="schedNote"></span></label>
       <select id="cls"></select>
       <div class="muted" id="clsInfo"></div>
+      <div id="durBox" class="hidden"><label>ระยะเวลา</label>
+      <select id="dur"><option value="1">1 ชั่วโมง</option><option value="1.5">1.5 ชั่วโมง</option><option value="2">2 ชั่วโมง</option></select></div>
       <label>เวลา</label>
       <select id="time"></select>
       <label><input type="checkbox" id="special" style="width:auto"> คลาสพิเศษ / ชดเชย (เลือกคลาสและเวลาเองได้ทุกคลาส)</label>
@@ -1074,7 +1076,8 @@
   function timeOpts(sel, cur, free) {
     var table = free ? [] : tableTimes();
     var list = table.length ? table : (DATA.timeOptions && DATA.timeOptions.length) ? DATA.timeOptions.slice() : DATA.times.slice();
-    if (!table.length && !(DATA.timeOptions && DATA.timeOptions.length)) {   // branch without a fixed time list: used times + hourly slots
+    if (free && sel === el('time') && ME && ME.br === 'CWN') list = durSlots(Number(el('dur').value));   // แจ้งวัฒนะ special class: by duration
+    else if (!table.length && !(DATA.timeOptions && DATA.timeOptions.length)) {   // branch without a fixed time list: used times + hourly slots
       for (var h = 7; h <= 21; h++) { var sl = h + ':00-' + (h + 1) + ':00'; if (list.indexOf(sl) < 0) list.push(sl); }
     }
     if (cur && list.indexOf(cur) < 0) list.push(cur);
@@ -1082,6 +1085,19 @@
     sel.appendChild(mk('option', '', '— เลือกเวลา —')).value = '';
     list.forEach(function (c) { var o = mk('option', '', c); o.value = c; sel.appendChild(o); });
     sel.value = cur || '';
+  }
+
+  // start every 30 minutes from 7:00, finishing by 22:00
+  function durSlots(hours) {
+    var hm = function (m) { return Math.floor(m / 60) + ':' + (m % 60 ? '30' : '00'); }, out = [];
+    for (var m = 420; m + hours * 60 <= 1320; m += 30) out.push(hm(m) + '-' + hm(m + hours * 60));
+    return out;
+  }
+  // keep the start time when the duration changes
+  function onDurChange() {
+    var start = el('time').value.split('-')[0];
+    var hit = durSlots(Number(el('dur').value)).filter(function (s) { return s.split('-')[0] === start; })[0];
+    timeOpts(el('time'), hit || '', true);
   }
 
   // ---- v20: weekly schedule (Hommy, 11 Dec 2026). day 0 = Sunday ----
@@ -1142,6 +1158,7 @@
   }
   function onClsChange() {
     var c = el('cls').value, rate = DATA && DATA.prices && DATA.prices[c];
+    el('durBox').classList.toggle('hidden', !(ME && ME.br === 'CWN' && el('special').checked));
     el('clsInfo').textContent = c && rate ? 'Drop-in ' + Number(String(rate).replace(/,/g, '')).toLocaleString() + ' บาท/ครั้ง' : '';
     if (schedLocked) {
       var m = schedFor(el('date').value).filter(function (x) { return x.cls === c; });
@@ -1164,6 +1181,7 @@
   }
   el('date').addEventListener('change', applySched); el('date').addEventListener('input', applySched);
   el('special').addEventListener('change', applySched);
+  el('dur').addEventListener('change', onDurChange);
   el('cls').addEventListener('change', onClsChange);
 
   function loadData() {
@@ -1288,7 +1306,10 @@
     if (hasForm()) QUEUE.push(formItem());
     el('date').value = it.date;
     el('special').checked = !schedFor(it.date).some(function (x) { return x.cls === it.cls && x.time === it.time; });
-    applySched(); el('cls').value = it.cls; onClsChange();
+    applySched(); el('cls').value = it.cls;
+    var p = it.time.split('-').map(function (t) { var a = t.split(':'); return Number(a[0]) + Number(a[1]) / 60; }), h = String(p[1] - p[0]);
+    if (h === '1' || h === '1.5' || h === '2') el('dur').value = h;
+    onClsChange();
     if (schedLocked) el('time').value = it.time; else timeOpts(el('time'), it.time, el('special').checked);
     picked = {}; it.students.forEach(function (l) { picked[l] = (picked[l] || 0) + 1; });
     el('dropins').value = it.dropins.join('\n'); el('note').value = it.note;
