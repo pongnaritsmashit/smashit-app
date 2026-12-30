@@ -13,9 +13,9 @@
 <meta name="apple-mobile-web-app-title" content="Smash it">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link id="fontLink" rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Prompt:wght@400;500;600&display=swap">
+<link id="fontLink" rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;500;600;700&display=swap">
 <style>
-  :root { --font:"Prompt"; }
+  :root { --font:"Noto Sans Thai"; }
   :root, body[data-theme="grass"] { --bg:#f2f4f3; --card:rgba(255,255,255,.9); --field:#f6f8f7; --ink:#17201b; --mut:#6b746f; --line:#e3e8e5;
           --acc:#1f7a4d; --acc2:#e6f3ec; --tab:#d7ecdf; --ov1:rgba(242,244,243,.55); --ov2:rgba(242,244,243,.8); --bgop:.55; --bar:rgba(255,255,255,.94); --sheet:#fff;
           --warn:#b3261e; --warnbg:#fdecea; --amber:#8a5a00; --amberbg:#fff4dc; }
@@ -147,12 +147,69 @@
   .dH { display:flex; justify-content:space-between; gap:10px; font-weight:600 } .dH span::before { content:'▸ ' } .dR[open] .dH span::before { content:'▾ ' } .dH b { white-space:nowrap } .dBad { color:var(--warn); font-size:13px } .dH .dBad { font-size:inherit }
   .dT { margin-bottom:10px }
   .dL { background:var(--field); border-radius:10px; padding:8px 10px; margin-top:8px; font-size:13px } .dL div { display:flex; justify-content:space-between; gap:10px; padding:3px 0 }
+  /* v45 minimal */
+  :root, body[data-theme] { --font:"Noto Sans Thai"; --side:#14213d; --sideInk:#f1eee6; --sideMut:#c9c6be; --sideOn:rgba(255,255,255,.1); --gold:#c9a45c;
+    --bg:#f8f8f6; --card:#fff; --field:#fbfbf9; --ink:#1d1b17; --mut:#5c574d; --line:#e6e4df; --acc:#14213d; --acc2:#eef0f4; --tab:#eef0f4; --bar:#fff; --sheet:#fff; }
+  body[data-theme="ink"] { --side:#111; --acc:#111; }
+  body[data-theme="green"] { --side:#12342a; --acc:#12342a; --acc2:#e9f0ec; }
+  body[data-theme="brick"] { --side:#8e3f2a; --acc:#8e3f2a; --acc2:#f6ece8; --sideMut:#f0d5ca; --gold:#f2c9a0; }
+  body[data-theme="gold"] { --side:#d9a93a; --sideInk:#241a05; --sideMut:#4a3910; --sideOn:rgba(0,0,0,.08); --gold:#241a05; --acc:#6e5210; --acc2:#f5efdd; }
+  html { background:var(--side,#14213d); }
+  body { background:var(--bg); font-size:17px; }
+  body::before { display:none; }
+  header { background:var(--side); color:var(--sideInk); border-radius:0; box-shadow:none; }
+  header h1 { font-weight:600; letter-spacing:.04em; }
+  header h1 .nm { line-height:1.15; } header h1 .nm small { display:block; font-size:12px; font-weight:500; color:var(--sideMut); }
+  header h1 .logo { box-shadow:none; }
+  .hsub { opacity:1; color:var(--sideMut); }
+  #avBtn, #outBtn { background:transparent; border:1px solid var(--gold); color:var(--gold); }
+  .card, .list, .msg { border-radius:6px; box-shadow:none; }
+  .card { border:1px solid var(--line); }
+  label, .muted, .item .s { font-size:14px; }
+  input, select, textarea, .chip, .pill, .aic, #themeBar button { border-radius:6px; }
+  .btn { border-radius:6px; font-weight:600; background:var(--side); color:var(--sideInk); }
+  .btn.sec { background:#fff; color:var(--acc); border:1px solid var(--acc); }
+  .btn.out { background:transparent; color:var(--warn); }
+  .btn.danger { background:var(--warn); color:#fff; }
+  #themeBar { grid-template-columns:repeat(5,1fr); }
+  #themeBar button[data-t="gold"] { color:#241a05; }
+  .tabs { background:#fff; backdrop-filter:none; -webkit-backdrop-filter:none; }
+  .tabs button.on { color:var(--acc); background:var(--acc2); border-radius:6px; }
+  #tabS, #tabU { display:none; }
+  .greet { margin:4px 0 16px; } .greet .h { font-size:24px; font-weight:600; } .greet .d { color:var(--mut); font-size:15px; }
+  .big { margin:0 0 14px; padding:17px; font-size:18px; }
+  .stats { display:grid; grid-template-columns:1fr 1fr; gap:1px; background:var(--line); border:1px solid var(--line); border-radius:6px; overflow:hidden; margin-bottom:12px; }
+  .stats button { background:#fff; border:0; padding:16px; text-align:left; font:15px var(--font),sans-serif; color:var(--mut); cursor:pointer; }
+  .stats b { display:block; font-size:34px; line-height:1.3; color:var(--ink); } .stats small { font-size:15px; font-weight:600; color:var(--mut); }
+  .ch { font-weight:600; margin-bottom:4px; }
+  .act { display:flex; align-items:center; gap:10px; padding:11px 0; border-bottom:1px solid var(--line); font-size:15px; } .act:last-child { border:0; }
+  .act time { width:46px; flex:none; color:var(--mut); font-size:14px; } .act .t { flex:1; min-width:0; line-height:1.4; }
+  .act .pill { flex:none; background:#fff; border:1px solid var(--line); color:var(--mut); font-weight:400; }
+  .more button { display:flex; justify-content:space-between; width:100%; background:#fff; border:1px solid var(--line); border-radius:6px; padding:14px; margin-top:8px; font:16px var(--font),sans-serif; color:var(--ink); cursor:pointer; }
+  @media (min-width:900px) {
+    body.in { padding-left:240px; }
+    body.in .tabs { top:0; right:auto; width:240px; flex-direction:column; justify-content:flex-start; background:var(--side); border:0; padding:100px 14px 14px; gap:4px; }
+    body.in .tabs button { flex:none; flex-direction:row; justify-content:flex-start; gap:12px; padding:11px 12px; color:var(--sideMut); font-size:15px; }
+    body.in .tabs button span:not(.badge) { font-size:15px; order:1; }
+    body.in .tabs button svg { width:18px; height:18px; }
+    body.in .tabs button.on { background:var(--sideOn); color:var(--sideInk); box-shadow:inset 2px 0 0 var(--gold); border-radius:0; }
+    body.in .tabs .badge { position:static; order:2; margin-left:auto; }
+    body.in #tabS, body.in #tabU:not(.hidden) { display:flex; }
+    body.in header { background:transparent; color:var(--ink); position:static; max-width:1000px; margin:0 auto; padding:16px 16px 0; }
+    body.in header h1 { justify-content:flex-end; }
+    body.in header h1 .logo, body.in header h1 .nm { position:fixed; left:22px; top:28px; z-index:12; color:var(--sideInk); }
+    body.in header h1 .nm { left:66px; }
+    body.in header h1 .sp, body.in .hsub, body.in .more { display:none; }
+    body.in #avBtn, body.in #outBtn { border-color:var(--acc); color:var(--acc); }
+    body.in main { max-width:1000px; margin:0 auto; }
+    body.in .stats { grid-template-columns:repeat(4,1fr); }
+  }
 </style>
 <style>header { padding-top:calc(10px + env(safe-area-inset-top)); }</style>
 </head>
 <body>
 <header>
-  <h1><img class="logo hidden" id="appLogo" alt="Smash it"><span>Smash it</span><span class="sp"></span><button id="outBtn" class="hidden" onclick="doLogout()" title="ออกจากระบบ" aria-label="ออกจากระบบ"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5"/><path d="M21 12H9"/></svg></button><button id="avBtn" onclick="openMenu()" title="เมนู">🎨</button></h1>
+  <h1><img class="logo hidden" id="appLogo" alt="Smash it"><span class="nm">S.I.T.A<small>Class Checklist</small></span><span class="sp"></span><button id="outBtn" class="hidden" onclick="doLogout()" title="ออกจากระบบ" aria-label="ออกจากระบบ"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5"/><path d="M21 12H9"/></svg></button><button id="avBtn" onclick="openMenu()" title="เมนู">🎨</button></h1>
   <div class="hsub" id="hSub">Class Checklist</div>
 </header>
 <div id="menuDim" class="hidden" onclick="closeMenu()"></div>
@@ -162,10 +219,11 @@
   <div id="brBox" class="hidden"><label>สาขา (เจ้าของสลับดูได้ทุกสาขา)</label><select id="brSel" onchange="switchBranch(this.value)"></select></div>
   <label>ธีมสี</label>
   <div id="themeBar">
-    <button data-t="grass" style="background:#1f7a4d" onclick="setTheme('grass')">Grass</button>
-    <button data-t="hard" style="background:#1d5fa8" onclick="setTheme('hard')">Hard</button>
-    <button data-t="clay" style="background:#b5532a" onclick="setTheme('clay')">Clay</button>
-    <button data-t="night" style="background:#2b2f36" onclick="setTheme('night')">Night</button>
+    <button data-t="navy" style="background:#14213d" onclick="setTheme('navy')">กรม</button>
+    <button data-t="ink" style="background:#111111" onclick="setTheme('ink')">ดำ</button>
+    <button data-t="green" style="background:#12342a" onclick="setTheme('green')">เขียว</button>
+    <button data-t="brick" style="background:#8e3f2a" onclick="setTheme('brick')">ส้มอิฐ</button>
+    <button data-t="gold" style="background:#d9a93a" onclick="setTheme('gold')">เหลือง</button>
   </div>
 </div>
 
@@ -201,6 +259,9 @@
     </div>
   </section>
 
+  <!-- OVERVIEW -->
+  <section id="secO" class="hidden"></section>
+
   <!-- CHECK-IN -->
   <section id="secC" class="hidden">
     <div id="cMsg"></div>
@@ -217,10 +278,10 @@
       <select id="time"></select>
       <div id="spPriceBox" class="hidden"><label>ราคา Drop-in คลาสพิเศษ (บาท/คน)</label>
       <input id="spPrice" type="number" inputmode="numeric" min="0" step="1" placeholder="เช่น 800 (ฟรี = 0)"></div>
-      <label><input type="checkbox" id="special" style="width:auto"> คลาสพิเศษ / ชดเชย (เลือกคลาสและเวลาเองได้ทุกคลาส)</label>
+      <label><input type="checkbox" id="special" style="width:auto"> คลาสพิเศษ / ชดเชย</label>
 
       <div class="sep"></div>
-      <label>นักเรียนแพ็กเกจ (ติ๊กได้หลายคน · กด + ถ้าใช้แพ็กเดียวกันหลายคน)</label>
+      <label>นักเรียนแพ็กเกจ (เลือกได้หลายคน)</label>
       <input id="q" placeholder="ค้นชื่อหรือ ID เช่น Ray, K-12">
       <div class="chips" id="chips"></div>
       <div class="list" id="pkgList"></div>
@@ -348,6 +409,7 @@
   </section>
 </main>
 <nav class="tabs hidden" id="tabsBar">
+  <button id="tabO" onclick="showTab('O')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-8 9 8M5 10v11h14V10"/></svg><span>ภาพรวม</span></button>
   <button id="tabC" class="on" onclick="showTab('C')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg><span>เช็คชื่อ</span></button>
   <button id="tabA" onclick="showTab('A')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg><span class="badge hidden" id="aBadge"></span><span>แจ้งเตือน</span></button>
   <button id="tabB" onclick="showTab('B')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18M7 15h4"/></svg><span>ยอดคงเหลือ</span></button>
@@ -386,35 +448,83 @@
 
   // Theme: remembered per device (falls back to Grass if storage is blocked)
   function setTheme(t) {
+    if (['navy', 'ink', 'green', 'brick', 'gold'].indexOf(t) < 0) t = 'navy';
     document.body.setAttribute('data-theme', t);
     [].forEach.call(document.querySelectorAll('#themeBar button'), function (b) { b.className = b.getAttribute('data-t') === t ? 'on' : ''; });
     try { localStorage.setItem('smashitTheme', t); } catch (e) {}
   }
   function openMenu() { el('menuDim').className = ''; el('menuSheet').className = ''; }
   function closeMenu() { el('menuDim').className = 'hidden'; el('menuSheet').className = 'hidden'; }
-  var TAB_TITLE = { C: 'เช็คชื่อ', A: 'แจ้งเตือนแพ็กเกจ', B: 'ยอดคงเหลือ', H: 'ประวัติการเช็คชื่อ', S: 'สรุป', U: 'ผู้ใช้และ PIN' };
+  var TAB_TITLE = { O: 'ภาพรวม', C: 'เช็คชื่อ', A: 'แจ้งเตือนแพ็กเกจ', B: 'ยอดคงเหลือ', H: 'ประวัติการเช็คชื่อ', S: 'สรุป', U: 'ผู้ใช้และ PIN' };
   function setSub(t) {
     var d = new Date(), th = ['อา.', 'จ.', 'อ.', 'พ.', 'พฤ.', 'ศ.', 'ส.'], m = ['ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.', 'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.'];
     el('hSub').textContent = (ME && ME.brName ? ME.brName + ' · ' : '') + (TAB_TITLE[t] || '') + ' · ' + th[d.getDay()] + ' ' + d.getDate() + ' ' + m[d.getMonth()] + ' ' + (d.getFullYear() + 543);
   }
-  (function () { var t = 'grass'; try { t = localStorage.getItem('smashitTheme') || 'grass'; } catch (e) {} setTheme(t); })();
+  (function () { var t = 'navy'; try { t = localStorage.getItem('smashitTheme') || 'navy'; } catch (e) {} setTheme(t); })();
   function mk(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
   function pillClass(s) { return String(s || '').split(' ')[0]; }
   function active(k) { return k.status === 'Valid' || k.status === 'No pay date'; }
 
   function showTab(t) {
-    ['C', 'A', 'B', 'H', 'S', 'U'].forEach(function (x) {
+    ['O', 'C', 'A', 'B', 'H', 'S', 'U'].forEach(function (x) {
       el('tab' + x).className = (t === x ? 'on' : '') + (x === 'U' && !isOwner() ? ' hidden' : '');
       el('sec' + x).className = t === x ? '' : 'hidden';
     });
     el('secL').className = 'hidden';
     setSub(t); window.scrollTo(0, 0);
+    if (t === 'O' && DATA) { loadHome(); refresh(); }
     if (t === 'U') loadUsers();
     if (t === 'S' && DATA) loadStats();
     if (t === 'A' && DATA) refresh();
     if (t === 'H' && DATA) { editing = false; loadHist(); }
     if (t === 'B' && DATA) refresh();
     if (el('apCard').className.indexOf('hidden') >= 0) el('apOpen').className = 'btn sec';
+  }
+
+  // ================= v45 Overview ("ภาพรวม") =================
+  function stTh(s) { return { 'Valid': 'ใช้ได้', 'No pay date': 'รอชำระ', 'Expired': 'หมดอายุ', 'Used up': 'ใช้ครบ' }[s] || s; }
+  var oSeq = 0, oRows = null;
+  function loadHome() {
+    var my = ++oSeq, today = DATA.today, d = new Date(today + 'T12:00:00');
+    renderHome(oRows);
+    var f = new Date(d); f.setDate(f.getDate() - 30);
+    var from = f.getFullYear() + '-' + ('0' + (f.getMonth() + 1)).slice(-2) + '-' + ('0' + f.getDate()).slice(-2);
+    google.script.run.withSuccessHandler(function (rows) { if (my !== oSeq || !DATA) return; oRows = rows; renderHome(rows); })
+      .withFailureHandler(function (e) { if (my !== oSeq || authErr(e)) return; el('secO').appendChild(mk('div', 'msg err', e.message)); })
+      .getLogByRange(TOKEN, from, today);
+  }
+  // text only (textContent): names are free text typed by staff
+  function renderHome(rows) {
+    var box = el('secO'), d = new Date(DATA.today + 'T12:00:00'), g = alertGroups();
+    var th = ['อาทิตย์', 'จันทร์', 'อังคาร', 'พุธ', 'พฤหัสบดี', 'ศุกร์', 'เสาร์'], m = ['ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.', 'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.'];
+    var unpaid = DATA.packages.filter(function (k) { return k.status === 'No pay date' && !k.removed && !k.closed; }).length;
+    box.innerHTML = '';
+    var gr = mk('div', 'greet'); gr.appendChild(mk('div', 'h', 'สวัสดีครับ คุณ ' + ME.name));
+    gr.appendChild(mk('div', 'd', 'วัน' + th[d.getDay()] + 'ที่ ' + d.getDate() + ' ' + m[d.getMonth()] + ' ' + (d.getFullYear() + 543))); box.appendChild(gr);
+    var go = mk('button', 'btn big', 'เช็คชื่อ'); go.onclick = function () { showTab('C'); }; box.appendChild(go);
+    var st = mk('div', 'stats');
+    [['มาเรียนวันนี้', rows ? rows.filter(function (r) { return r.iso === DATA.today; }).length : '…', 'คน', 'H'],
+     ['หมดแล้ว ต้องต่อแพ็ก', g.due.length, 'แพ็กเกจ', 'A'], ['ใกล้หมด เตรียมแจ้ง', g.soon.length, 'แพ็กเกจ', 'A'], ['รอชำระเงิน', unpaid, 'แพ็กเกจ', 'B']].forEach(function (x) {
+      var b = mk('button'); b.type = 'button'; b.appendChild(mk('span', '', x[0]));
+      var n = mk('b', '', x[1] + ' '); n.appendChild(mk('small', '', x[2])); b.appendChild(n);
+      b.onclick = function () { showTab(x[3]); }; st.appendChild(b);
+    });
+    box.appendChild(st);
+    var c = mk('div', 'card'); c.appendChild(mk('div', 'ch', 'เช็คชื่อล่าสุด'));
+    var recent = (rows || []).slice().sort(function (a, b) { return a.iso < b.iso ? 1 : a.iso > b.iso ? -1 : b.row - a.row; }).slice(0, 5);
+    recent.forEach(function (r) {
+      var a = mk('div', 'act'); a.appendChild(mk('time', '', sDM(r.iso)));
+      a.appendChild(mk('span', 't', (r.name || r.dropin || r.pkg) + ' · ' + plainCls(r.cls)));
+      a.appendChild(mk('span', 'pill', r.type === 'Package' ? 'แพ็กเกจ' : r.type)); c.appendChild(a);
+    });
+    if (!recent.length) c.appendChild(mk('div', 'muted', rows ? 'ยังไม่มีการเช็คชื่อใน 30 วันล่าสุด' : 'กำลังโหลด…'));
+    box.appendChild(c);
+    var more = mk('div', 'more');
+    [['S', 'สรุป']].concat(isOwner() ? [['U', 'ผู้ใช้และ PIN' + (DATA.pending ? ' (รออนุมัติ ' + DATA.pending + ')' : '')]] : []).forEach(function (x) {
+      var b = mk('button'); b.type = 'button'; b.appendChild(mk('span', '', x[1])); b.appendChild(mk('span', '', '›'));
+      b.onclick = function () { showTab(x[0]); }; more.appendChild(b);
+    });
+    box.appendChild(more);
   }
 
   // ================= v22 Dashboard ("สรุป") =================
@@ -1200,7 +1310,7 @@
       el('timeList').innerHTML = ''; d.times.forEach(function (c) { var o = mk('option'); o.value = c; el('timeList').appendChild(o); });
       timeOpts(el('time'), '');
       applySched();
-      renderPkg(); renderBal(); renderAlerts(); showTab('C');
+      renderPkg(); renderBal(); renderAlerts(); showTab('O');
     }).withFailureHandler(function (e) {
       if (authErr(e)) return;
       el('loading').textContent = 'โหลดไม่สำเร็จ: ' + e.message;
@@ -1230,7 +1340,7 @@
           plus.onclick = function (e) { e.preventDefault(); e.stopPropagation(); if (picked[k.label] < 10) { picked[k.label]++; renderChips(); renderPkg(); } };
           st.appendChild(minus); st.appendChild(n); st.appendChild(plus); row.appendChild(st);
         } else {
-          row.appendChild(mk('span', 'pill ' + pillClass(k.status), k.status));
+          row.appendChild(mk('span', 'pill ' + pillClass(k.status), stTh(k.status)));
         }
         box.appendChild(row);
       });
@@ -1509,7 +1619,7 @@
     google.script.run.withSuccessHandler(function (d) {
       var timetable = function (x) { return JSON.stringify([x && x.classes, x && x.schedule]); };
       var changed = timetable(d) !== timetable(DATA);
-      DATA = d; if (changed) applySched(); renderPkg(); renderBal(); renderAlerts(); }).withFailureHandler(authErr).getInitData(TOKEN);
+      DATA = d; if (changed) applySched(); renderPkg(); renderBal(); renderAlerts(); if (el('secO').className !== 'hidden') loadHome(); }).withFailureHandler(authErr).getInitData(TOKEN);
   }
 
   // Balance (v18): grouped. Packages cut off by the school ("ตัดออก") are hidden.
@@ -1546,7 +1656,7 @@
             var del = mk('button', 'pill Expired', 'ลบ'); del.style.border = '0';
             del.onclick = function (e) { e.stopPropagation(); dropPkg(del, k); };
             row.appendChild(del);
-          } else if (key === 'act') row.appendChild(mk('span', 'pill ' + pillClass(k.status), k.status === 'No pay date' ? 'รอวันจ่าย' : 'Valid'));
+          } else if (key === 'act') row.appendChild(mk('span', 'pill ' + pillClass(k.status), k.status === 'No pay date' ? 'รอชำระ' : 'ใช้ได้'));
           row.onclick = function () { openDetail(k.label); };
           det.appendChild(row);
         });
@@ -1579,7 +1689,7 @@
       var tb = mk('table');
       [['Package', k.pkg], ['Payment date', k.pay || '-'], ['Expiry', k.expiry || '-'], ['Price', k.price || '-'],
        ['Sessions', k.sessions], ['ใช้ก่อน 1 ธ.ค.', k.usedBefore], ['ใช้ใน Log', k.usedLog],
-       ['Remaining', k.remaining], ['Status', k.status]].forEach(function (x) {
+       ['Remaining', k.remaining], ['Status', stTh(k.status)]].forEach(function (x) {
         var tr = mk('tr'); tr.appendChild(mk('th', '', x[0])); tr.appendChild(mk('td', '', x[1])); tb.appendChild(tr);
       });
       d.appendChild(tb);
@@ -1696,7 +1806,8 @@
     LMODE = mode; DATA = null;
     el('loading').className = 'hidden';
     el('tabsBar').className = 'tabs hidden';
-    ['C', 'A', 'B', 'H', 'S', 'U'].forEach(function (x) { el('sec' + x).className = 'hidden'; });
+    ['O', 'C', 'A', 'B', 'H', 'S', 'U'].forEach(function (x) { el('sec' + x).className = 'hidden'; });
+    document.body.classList.remove('in'); el('secO').innerHTML = ''; oRows = null;
     el('bulkBar').className = 'hidden';
     el('who').textContent = ''; el('outBtn').className = 'hidden';
     el('profBox').className = 'prof hidden'; el('avBtn').textContent = '🎨'; el('hSub').textContent = 'Class Checklist';
@@ -1717,6 +1828,7 @@
     ['cMsg', 'apMsg', 'hMsg', 'sMsg', 'uMsg'].forEach(function (id) { el(id).innerHTML = ''; });   // v32: no stale error from a previous user/session
     el('secL').className = 'hidden';
     el('tabsBar').className = 'tabs';
+    document.body.classList.add('in'); el('secO').innerHTML = ''; oRows = null;
     var nm = String(ME.name || '?');
     el('who').textContent = nm; el('whoRole').textContent = (isOwner() ? 'เจ้าของ / Admin' : isAdmin() ? 'Admin' : 'Coach') + ' · ' + (ME.brName || '');
     el('avBig').textContent = nm.charAt(0).toUpperCase(); el('avBtn').textContent = nm.charAt(0).toUpperCase();
